@@ -1,143 +1,146 @@
----@class FOXStencil.Render.Layout
+---@class FOXStencil.Layouts
+---@field default FOXStencil.Layout
+---@field [string] FOXStencil.Layout
+
+---@class FOXStencil.Layout
+---@field pos Vector2?
+---@field size Vector2?
+---@field color Vector3|Vector4?
+---@field sizing FOXStencil.Layout.Sizing?
+---@field align Vector2?
+---@field margin Vector4?
+---@field padding Vector4?
+---@field gap number? DEPRECATION NOTICE
+---@field justify number? DEPRECATION NOTICE
+---@field vertical boolean?
+---@field label FOXStencil.Layout.Label?
+---@field sprite FOXStencil.Layout.Sprite?
+---@field children FOXStencil.Layout[]?
+
+---@class FOXStencil.Layout.Sizing
+---@field min Vector2?
+---@field max Vector2?
+
+---@class FOXStencil.Layout.Label
+---@field text string?
+---@field scale number?
+---@field shadow boolean?
+---@field wrap boolean?
+
+---@class FOXStencil.Layout.Sprite
+---@field texture Texture?
+---@field uv_pos Vector2?
+---@field uv_size Vector2?
+---@field grid boolean?
+---@field extend Vector4?
+---@field slice Vector4?
+
+---@class FOXStencil.LayoutAlgorithm
 local lib = {}
 
----@param props FOXStencil.Element.Props
+---@param layout FOXStencil.Layout
 ---@return integer, integer
-local function rotate(props)
-	local dir = props.vertical and 2 or 1
+local function rotate(layout)
+	local dir = layout.vertical and 2 or 1
 	local a = dir
 	local b = dir % 2 + 1
 
 	return a, b
 end
 
----@param props FOXStencil.Element.Props
+---@param layout FOXStencil.Layout
 ---@return [{[1]: number, [2]: number}, {[1]: number, [2]: number}]
-local function pad(props)
+local function pad(layout)
 	return {
-		{ props.padding[4], props.padding[2] }, -- x: left, right
-		{ props.padding[1], props.padding[3] }, -- y: top, bottom
+		{ layout.padding[4], layout.padding[2] }, -- x: left, right
+		{ layout.padding[1], layout.padding[3] }, -- y: top, bottom
 	}
 end
 
----@param elem FOXStencil.Element
-function lib.restore(elem)
-	if elem.skip.layout then return end
-	if not elem.state.visible then return end
-	for i = 1, #elem.chld do
-		lib.restore(elem.chld[i])
-	end
-
-	local props = elem:getProps()
-	local state = elem.state
-	state.pos = props.pos:copy()
-	state.size = props.size:copy()
-	state.size_min = props.size_min:copy()
-	state.size_max = props.size_max:copy()
-
-	if props.label ~= "" then
-		local width = client.getTextWidth(string.gsub(props.label, "%s", "\n"))
-		state.size.x = math.max(state.size.x, width)
-		state.size_min.x = math.max(state.size_min.x, width)
-	end
-end
-
 ---Recursively calculates size of all children
----@param elem FOXStencil.Element
+---@param layout FOXStencil.Layout
 ---@param axis integer
-function lib.size(elem, axis)
-	if elem.skip.layout then return end
-	if not elem.state.visible then return end
-	local props = elem:getProps()
-	local state = elem.state
-
-	local a, b = rotate(props)
-	local p = pad(props)
+function lib.size(layout, axis)
+	local a, b = rotate(layout)
+	local p = pad(layout)
 
 	-- Fit children
 
 	local size = 0
-	for i = 1, #elem.chld do
-		local chld = elem.chld[i]
-		if chld.state.visible then
-			lib.size(chld, axis)
+	for i = 1, #layout.children do
+		local child = layout.children[i]
+		lib.size(child, axis)
 
-			if a == axis then
-				size = size + chld.state.size[a]
-				state.size_min[a] = state.size_min[a] + chld.state.size_min[a]
-			end
-			if b == axis then
-				state.size[b] = math.max(state.size[b], chld.state.size[b])
-				state.size_min[b] = math.max(state.size_min[b], chld.state.size_min[b])
-			end
+		if a == axis then
+			size = size + child.size[a]
+			layout.sizing.min[a] = layout.sizing.min[a] + child.sizing.min[a]
+		end
+		if b == axis then
+			layout.size[b] = math.max(layout.size[b], child.size[b])
+			layout.sizing.min[b] = math.max(layout.sizing.min[b], child.sizing.min[b])
 		end
 	end
-	state.size[a] = math.max(state.size[a], size)
+	layout.size[a] = math.max(layout.size[a], size)
 
 	-- Gap & Padding
 
 	if a == axis then
-		state.size[axis] = state.size[axis] + props.gap * (#elem.chld - 1)
+		layout.size[axis] = layout.size[axis] + layout.gap * (#layout.children - 1)
 	end
 
-	state.size[axis] = state.size[axis] + p[axis][1] + p[axis][2]
+	layout.size[axis] = layout.size[axis] + p[axis][1] + p[axis][2]
 
 	-- Fit label
 
-	if props.label ~= "" and axis == 2 then
-		local wrd_size = client.getTextDimensions(props.label, state.size.x)
-			* props.label_size + props.label_margin.wx + props.label_margin.yz --[[@as Vector2]]
-		state.size.y = math.max(state.size_min.y, wrd_size.y)
+	if layout.label.text ~= "" and axis == 2 then
+		local wrd_size = client.getTextDimensions(layout.label.text, layout.size.x) * layout.label.scale
+		layout.size.y = math.max(layout.sizing.min.y, wrd_size.y)
 	end
 end
 
 ---Recursively grows child elements
----@param elem FOXStencil.Element
+---@param layout FOXStencil.Layout
 ---@param axis integer
-function lib.grow(elem, axis)
-	if elem.skip.layout then return end
-	if not elem.state.visible then return end
-	local props = elem:getProps()
-	local state = elem.state
-	local a, b = rotate(props)
-	local p = pad(props)
+function lib.grow(layout, axis)
+	local a, b = rotate(layout)
+	local p = pad(layout)
 
 	-- Find flexible
 
-	---@type FOXStencil.Element[]
+	---@type FOXStencil.Layout[]
 	local flexible = {}
 
-	for i = 1, #elem.chld do
-		local chld = elem.chld[i]
-		if a == axis and chld:getProps().size_flex[a] then
-			table.insert(flexible, chld)
+	for i = 1, #layout.children do
+		local child = layout.children[i]
+		if a == axis and child.sizing then
+			table.insert(flexible, child)
 		end
-		if b == axis and chld:getProps().size_flex[b] then
-			chld.state.size[axis] = state.size[axis] - p[axis][1] - p[axis][2]
+		if b == axis and child.sizing then
+			child.size[axis] = layout.size[axis] - p[axis][1] - p[axis][2]
 		end
 	end
 
 	-- Calculate remaining size
 
-	local rem = state.size[a] - p[a][1] - p[a][2]
-	for i = 1, #elem.chld do
-		rem = rem - elem.chld[i].state.size[a]
+	local rem = layout.size[a] - p[a][1] - p[a][2]
+	for i = 1, #layout.children do
+		rem = rem - layout.children[i].size[a]
 	end
-	rem = rem - props.gap * (#elem.chld - 1)
+	rem = rem - layout.gap * (#layout.children - 1)
 
 	-- Grow and shrink along layout
 
 	while rem - rem % .25 ~= 0 and flexible[1] do
 		local sign = math.sign(rem)
-		local size_l = flexible[1].state.size[a]
+		local size_l = flexible[1].size[a]
 		local size_r = math.huge
 		local add = rem
 
 		-- Find largest children
 
 		for i = 1, #flexible do
-			local chld = flexible[i]
-			local size = chld.state.size[a]
+			local child = flexible[i]
+			local size = child.size[a]
 			if size ~= size_l then
 				if sign * size < sign * size_l then
 					size_r = size_l
@@ -155,90 +158,80 @@ function lib.grow(elem, axis)
 
 		-- Grows or shrinks largest children evenly, and pops off children that cannot be sized further
 
-		for i, chld in ipairs(flexible) do
-			local size = chld.state.size[a]
+		for i, child in ipairs(flexible) do
+			local size = child.size[a]
 			local prev = size
 			if size == size_l then
 				size = size + add
-				if size <= chld.state.size_min[a] or size >= chld.state.size_max[a] then
-					size = math.clamp(size, chld.state.size_min[a], chld.state.size_max[a])
+				if size <= child.sizing.min[a] or size >= child.sizing.max[a] then
+					size = math.clamp(size, child.sizing.min[a], child.sizing.max[a])
 					table.remove(flexible, i)
 				end
 				rem = rem - (size - prev)
-				chld.state.size[a] = size
+				child.size[a] = size
 			end
 		end
 	end
 
 	-- Recurse children
 
-	for i = 1, #elem.chld do
-		local chld = elem.chld[i]
-		lib.grow(chld, axis)
+	for i = 1, #layout.children do
+		local child = layout.children[i]
+		lib.grow(child, axis)
 	end
 end
 
 ---Recursively calculates position of all children
----@param elem FOXStencil.Element
-function lib.position(elem)
-	if elem.skip.layout then return end
-	if not elem.state.visible then return end
-	local props = elem:getProps()
-	local a, b = rotate(props)
-	local p = pad(props)
+---@param layout FOXStencil.Layout
+function lib.position(layout)
+	local a, b = rotate(layout)
+	local p = pad(layout)
 
 	-- Distribute
 
 	local offset = p[a][1]
-	for i = 1, #elem.chld do
-		local chld = elem.chld[i]
-		if chld.state.visible and not chld.skip.layout then
-			lib.position(chld)
+	for i = 1, #layout.children do
+		local child = layout.children[i]
+		lib.position(child)
 
-			chld.state.pos[a] = chld.state.pos[a] + offset
-			chld.state.pos[b] = chld.state.pos[b] + p[b][1]
-		end
-		offset = offset + chld.state.size[a] + props.gap
+		child.pos[a] = child.pos[a] + offset
+		child.pos[b] = child.pos[b] + p[b][1]
+
+		offset = offset + child.size[a] + layout.gap
 	end
 
 	-- Align & Justify
 
-	local rem = math.max(elem.state.size[a] - offset + props.gap - p[a][2], 0)
-	local inner = rem * props.justify
-	local outer = rem * -(props.justify - 1)
-	local gap = #elem.chld > 1 and inner / (#elem.chld - 1) or 0
+	local rem = math.max(layout.size[a] - offset + layout.gap - p[a][2], 0)
+	local inner = rem * layout.justify
+	local outer = rem * -(layout.justify - 1)
+	local gap = #layout.children > 1 and inner / (#layout.children - 1) or 0
 
-	local y = math.max(elem.state.size[b] - p[b][1] - p[b][2], 0)
+	local y = math.max(layout.size[b] - p[b][1] - p[b][2], 0)
 
-	for i = 1, #elem.chld do
-		local chld = elem.chld[i]
-		if chld.state.visible and not chld.skip.layout then
-			chld.state.pos[a] = chld.state.pos[a] + gap * (i - 1) + (outer * props.align[a])
-			chld.state.pos[b] = chld.state.pos[b] + ((y - chld.state.size[b]) * props.align[b])
-		end
+	for i = 1, #layout.children do
+		local child = layout.children[i]
+		child.pos[a] = child.pos[a] + gap * (i - 1) + (outer * layout.align[a])
+		child.pos[b] = child.pos[b] + ((y - child.size[b]) * layout.align[b])
 	end
 end
 
 ---Creates ModelParts for this element and all of its children recursively
----@param elem FOXStencil.Element
+---@param layout FOXStencil.Layout
 ---@param lace number
 ---@param dist number
-function lib.draw(elem, lace, dist)
-	if elem.skip.layout then return end
-
+function lib.draw(layout, lace, dist)
 	-- Recurse
 
-	local len = #elem.chld
+	local len = #layout.children
 	for i = 1, len do
-		lib.draw(elem.chld[i], dist * i / len, 1 / len)
+		lib.draw(layout.children[i], dist * i / len, 1 / len)
 	end
 
 	-- Draw elements
 
-	elem.props.layer = lace
-	elem:draw()
-	elem.skip.layout = true
-	elem.skip.redraw = true
+	layout.layer = lace
+	-- layout:draw()
 end
 
 return lib
