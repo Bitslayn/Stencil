@@ -43,6 +43,7 @@
 ---@field styles FOXStencil.Styles
 ---@field children FOXStencil.Layout[]
 ---@field model ModelPart
+---@field layers table<string, FOXStencil.Layers>
 local class = {}
 
 ---@type FOXStencil.Styles
@@ -54,6 +55,17 @@ function class:restore()
 	self.styles = setmetatable({}, { __index = styles })
 end
 
+function class:draw()
+	self.model:pos(self.styles.pos.xy_)
+	self.layers.label:draw()
+	self.layers.sprite:draw()
+	self.layers.border:draw()
+end
+
+local label = require("./layers/label")
+local sprite = require("./layers/slice")
+local border = require("./layers/border")
+
 ---Creates a new layout with the given styles
 ---@param styles FOXStencil.Styles
 ---@return FOXStencil.Layout
@@ -64,8 +76,15 @@ local function new(styles)
 		model = models:newPart("layout"):remove(),
 	}, {
 		__index = class,
-		__styles = setmetatable(styles, { __index = default })
+		__styles = setmetatable(styles, { __index = default }),
 	})
+
+	self.layers = {
+		label = label(self),
+		sprite = sprite(self),
+		border = border(self),
+	}
+
 	return self
 end
 
@@ -138,8 +157,8 @@ end
 ---@param axis integer
 function lib.grow(layout, axis)
 	local styles = layout.styles
-	local a, b = rotate(styles) 
-    local p = pad(styles)
+	local a, b = rotate(styles)
+	local p = pad(styles)
 
 	-- Find flexible
 
@@ -220,7 +239,7 @@ end
 ---@param layout FOXStencil.Layout
 function lib.position(layout)
 	local styles = layout.styles
-    local a, b = rotate(styles) 
+	local a, b = rotate(styles)
 	local p = pad(styles)
 
 	-- Distribute
@@ -264,8 +283,7 @@ function lib.draw(layout)
 
 	-- Draw elements
 
-	layout.layer = lace
-	-- layout:draw()
+	layout:draw()
 end
 
 return lib
