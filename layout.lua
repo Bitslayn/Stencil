@@ -2,38 +2,72 @@
 ---@field default FOXStencil.Layout
 ---@field [string] FOXStencil.Layout
 
----@class FOXStencil.Layout
+---@class FOXStencil.Styles
 ---@field pos Vector2?
 ---@field size Vector2?
 ---@field color Vector3|Vector4?
----@field sizing FOXStencil.Layout.Sizing?
+---@field sizing FOXStencil.Styles.Sizing?
 ---@field align Vector2?
 ---@field margin Vector4?
 ---@field padding Vector4?
 ---@field gap number? DEPRECATION NOTICE
 ---@field justify number? DEPRECATION NOTICE
 ---@field vertical boolean?
----@field label FOXStencil.Layout.Label?
----@field sprite FOXStencil.Layout.Sprite?
----@field children FOXStencil.Layout[]?
+---@field label FOXStencil.Styles.Label?
+---@field sprite FOXStencil.Styles.Sprite?
+---@field children FOXStencil.Styles[]?
 
----@class FOXStencil.Layout.Sizing
+---@class FOXStencil.Styles.Sizing
 ---@field min Vector2?
 ---@field max Vector2?
 
----@class FOXStencil.Layout.Label
+---@class FOXStencil.Styles.Label
 ---@field text string?
 ---@field scale number?
 ---@field shadow boolean?
 ---@field wrap boolean?
 
----@class FOXStencil.Layout.Sprite
+---@class FOXStencil.Styles.Sprite
 ---@field texture Texture?
 ---@field uv_pos Vector2?
 ---@field uv_size Vector2?
 ---@field grid boolean?
 ---@field extend Vector4?
 ---@field slice Vector4?
+
+---@class FOXStencil.Layout
+---@field styles FOXStencil.Styles
+---@field model ModelPart
+local class = {}
+class.__index = class
+
+---@type FOXStencil.Styles
+local default = {}
+
+---Restores this layout's initial styles
+function class:restore()
+	local temp = {}
+	setmetatable(self.styles, {
+		__index = setmetatable(temp, {
+			__index = default,
+		}),
+		__newindex = function(_, k, v)
+			temp[k] = v
+		end,
+	})
+end
+
+---Creates a new layout with the given styles
+---@param styles FOXStencil.Styles
+---@return FOXStencil.Layout
+local function new(styles)
+	local self = setmetatable({
+		styles = styles,
+		model = models:newPart("layout"):remove(),
+	}, class)
+	self:restore()
+	return self
+end
 
 ---@class FOXStencil.LayoutAlgorithm
 local lib = {}
