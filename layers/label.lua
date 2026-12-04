@@ -1,6 +1,6 @@
----@class FOXStencil.RenderLayers.Label
+---@class FOXStencil.Layers.Label: FOXStencil.Layers
+---@field styles FOXStencil.Styles
 ---@field text TextTask
----@field elem FOXStencil.Element
 local obj = {}
 obj.__index = obj
 
@@ -16,29 +16,31 @@ local function apply_styles(str, styles)
 end
 
 function obj:draw()
-	local props = self.elem:getProps()
-	local state = self.elem.state
+	local styles = self.styles
+	local label = styles.label
 
-	local visible = props.label ~= ""
+	local visible = label and label.text ~= ""
 	self.text:visible(visible)
 
 	if not visible then return end
 
-	self.text:text(props.label)
-		:scale(props.label_size)
-		:width(state.size.x)
-		:shadow(props.label_shadow)
-		:outline(props.label_outline)
-		:outlineColor(props.label_outline_color)
+	---@cast label FOXStencil.Styles.Label
+
+	self.text:text(label.text)
+		:scale(label.scale)
+		:width(styles.size.x)
+		:shadow(label.shadow)
+		:outline(label.outline ~= nil)
+		:outlineColor(label.outline)
 end
 
 ---Creates a label that can be stylized later
----@param elem FOXStencil.Element
----@return FOXStencil.RenderLayers.Label
-return function(elem)
+---@param layout FOXStencil.Layout
+---@return FOXStencil.Layers.Label
+return function(layout)
 	local self = setmetatable({
-		text = elem.part:newText("label"):pos(0, 0, -1),
-		elem = elem,
+		styles = layout.styles,
+		text = layout.model:newText("label"):pos(0, 0, -1),
 	}, obj)
 
 	return self

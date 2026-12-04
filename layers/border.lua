@@ -1,18 +1,26 @@
----@class FOXStencil.Element.Border
+---@class FOXStencil.Layers.Border: FOXStencil.Layers
+---@field styles FOXStencil.Styles
+---@field root ModelPart
 ---@field line SpriteTask[]
----@field elem FOXStencil.Element
 local obj = {}
 obj.__index = obj
 
 ---Updates the current outline
 function obj:draw()
-	local props = self.elem:getProps()
-	local state = self.elem.state
+	local styles = self.styles
+	local border = styles.border
 
-	local w_t, w_r, w_b, w_l = props.border:unpack()
-	local e_t, e_r, e_b, e_l = props.border_extend:unpack()
+	local visible = border and border.weight:length() > 0
+	self.root:visible(visible)
 
-	local w, h = (state.size + props.tex_extend.yx + props.tex_extend.wz --[[@as Vector2]]):unpack()
+	if not visible then return end
+
+	---@cast border FOXStencil.Styles.Border
+
+	local w_t, w_r, w_b, w_l = border.weight:unpack()
+	local e_t, e_r, e_b, e_l = border.extend:unpack()
+
+	local w, h = styles.size:unpack()
 
 	---Top, right, bottom, left
 	---@type Matrix4[]
@@ -25,23 +33,23 @@ function obj:draw()
 
 	for i = 1, 4 do
 		self.line[i]
-			:matrix(matrices.translate4(props.tex_extend.w, props.tex_extend.x) * mats[i])
-			:visible(props.border:length() > 0)
-			:color(props.border_color)
+			:matrix(mats[i])
+			:color(styles.color)
 	end
 end
 
 ---Creates an empty outline that can be stylized later
----@param elem FOXStencil.Element
----@return FOXStencil.Element.Border
-return function(elem)
+---@param layout FOXStencil.Layout
+---@return FOXStencil.Layers.Border
+return function(layout)
 	local self = setmetatable({
+		layout = layout,
+		root = layout.model:newPart("border"),
 		line = {},
-		elem = elem,
 	}, obj)
 
 	for i = 1, 4 do
-		self.line[i] = elem.part:newSprite("outline-" .. i)
+		self.line[i] = self.root:newSprite("outline-" .. i)
 			:texture(textures["FOXStencil_blank"], 1, 1)
 			:renderType("CUTOUT_EMISSIVE_SOLID")
 	end

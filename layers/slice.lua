@@ -1,18 +1,27 @@
----@class FOXStencil.Element.Slice
+---@class FOXStencil.Layers.Slice: FOXStencil.Layers
+---@field styles FOXStencil.Styles
+---@field root ModelPart
 ---@field cell SpriteTask[][]
----@field elem FOXStencil.Element
 local obj = {}
 obj.__index = obj
 
 ---Updates the current slice
 function obj:draw()
-	local props = self.elem:getProps()
-	local state = self.elem.state
-	local dim = props.tex:getDimensions()
+	local styles = self.styles
+	local sprite = styles.sprite
 
-	local t, r, b, l = props.tex_slice:unpack()
-	local atlas_w, atlas_h = props.tex_size:unpack()
-	local model_w, model_h = (state.size + props.tex_extend.yx + props.tex_extend.wz --[[@as Vector2]]):unpack()
+	local visible = sprite and sprite.texture ~= nil
+	self.root:visible(visible)
+
+	if not visible then return end
+
+	---@cast sprite FOXStencil.Styles.Sprite
+
+	local dim = sprite.texture:getDimensions()
+
+	local t, r, b, l = sprite.slice:unpack()
+	local atlas_w, atlas_h = sprite.uv_size:unpack()
+	local model_w, model_h = (styles.size + sprite.extend.yx + sprite.extend.wz --[[@as Vector2]]):unpack()
 
 	l = math.min(l, model_w / 2)
 	r = math.min(r, model_w / 2)
@@ -38,33 +47,34 @@ function obj:draw()
 	for y = 1, 3 do
 		for x = 1, 3 do
 			self.cell[y][x]
-				:uv((props.tex_pos + vec(e_atlas_x[x], e_atlas_y[y])) / dim)
+				:uv((sprite.uv_pos + vec(e_atlas_x[x], e_atlas_y[y])) / dim)
 				:region(e_atlas_w[x] * 1000, e_atlas_h[y] * 1000)
-				:pos(-e_model_x[x] + props.tex_extend.w, -e_model_y[y] + props.tex_extend.x)
+				:pos(-e_model_x[x] + sprite.extend.w, -e_model_y[y] + sprite.extend.x)
 				:scale(e_model_w[x], e_model_h[y])
 				:visible(0 < e_atlas_w[x] and 0 < e_atlas_h[y])
 
-				:texture(props.tex)
+				:texture(sprite.texture)
 				:dimensions(dim * 1000)
 
-				:color(props.tex_color)
+				:color(styles.color)
 		end
 	end
 end
 
 ---Creates an empty slice that can be stylized later
----@param elem FOXStencil.Element
----@return FOXStencil.Element.Slice
-return function(elem)
+---@param layout FOXStencil.Layout
+---@return FOXStencil.Layers.Slice
+return function(layout)
 	local self = setmetatable({
+		styles = layout.styles,
+		root = layout.model:newPart("sprite"),
 		cell = {},
-		elem = elem,
 	}, obj)
 
 	for y = 1, 3 do
 		self.cell[y] = {}
 		for x = 1, 3 do
-			self.cell[y][x] = elem.part:newSprite("slice-" .. x .. y)
+			self.cell[y][x] = self.root:newSprite("slice-" .. x .. y)
 				:texture(textures["FOXStencil_blank"], 1, 1)
 				:size(1, 1)
 				:renderType("CUTOUT_EMISSIVE_SOLID")

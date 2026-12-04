@@ -11,6 +11,7 @@
 ---@field vertical boolean?
 ---@field label FOXStencil.Styles.Label?
 ---@field sprite FOXStencil.Styles.Sprite?
+---@field border FOXStencil.Styles.Border?
 
 ---@class FOXStencil.Styles.Sizing
 ---@field min Vector2?
@@ -20,6 +21,7 @@
 ---@field text string?
 ---@field scale number?
 ---@field shadow boolean?
+---@field outline Vector3?
 ---@field wrap boolean?
 
 ---@class FOXStencil.Styles.Sprite
@@ -29,6 +31,13 @@
 ---@field grid boolean?
 ---@field extend Vector4?
 ---@field slice Vector4?
+
+---@class FOXStencil.Styles.Border
+---@field weight Vector4?
+---@field extend Vector4?
+
+---@class FOXStencil.Layers
+---@field draw function
 
 ---@class FOXStencil.Layout
 ---@field styles FOXStencil.Styles
