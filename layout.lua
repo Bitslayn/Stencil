@@ -63,22 +63,22 @@ end
 ---@class FOXStencil.LayoutAlgorithm
 local lib = {}
 
----@param layout FOXStencil.Layout
+---@param styles FOXStencil.Styles
 ---@return integer, integer
-local function rotate(layout)
-	local dir = layout.vertical and 2 or 1
+local function rotate(styles)
+	local dir = styles.vertical and 2 or 1
 	local a = dir
 	local b = dir % 2 + 1
 
 	return a, b
 end
 
----@param layout FOXStencil.Layout
+---@param styles FOXStencil.Styles
 ---@return [{[1]: number, [2]: number}, {[1]: number, [2]: number}]
-local function pad(layout)
+local function pad(styles)
 	return {
-		{ layout.padding[4], layout.padding[2] }, -- x: left, right
-		{ layout.padding[1], layout.padding[3] }, -- y: top, bottom
+		{ styles.padding[4], styles.padding[2] }, -- x: left, right
+		{ styles.padding[1], styles.padding[3] }, -- y: top, bottom
 	}
 end
 
@@ -86,40 +86,41 @@ end
 ---@param layout FOXStencil.Layout
 ---@param axis integer
 function lib.size(layout, axis)
-	local a, b = rotate(layout)
-	local p = pad(layout)
+	local styles = layout.styles
+	local a, b = rotate(styles)
+	local p = pad(styles)
 
 	-- Fit children
 
 	local size = 0
 	for i = 1, #layout.children do
-		local child = layout.children[i]
-		lib.size(child, axis)
+		local child = layout.children[i].styles
+		lib.size(layout.children[i], axis)
 
 		if a == axis then
 			size = size + child.size[a]
-			layout.sizing.min[a] = layout.sizing.min[a] + child.sizing.min[a]
+			styles.sizing.min[a] = styles.sizing.min[a] + child.sizing.min[a]
 		end
 		if b == axis then
-			layout.size[b] = math.max(layout.size[b], child.size[b])
-			layout.sizing.min[b] = math.max(layout.sizing.min[b], child.sizing.min[b])
+			styles.size[b] = math.max(styles.size[b], child.size[b])
+			styles.sizing.min[b] = math.max(styles.sizing.min[b], child.sizing.min[b])
 		end
 	end
-	layout.size[a] = math.max(layout.size[a], size)
+	styles.size[a] = math.max(styles.size[a], size)
 
 	-- Gap & Padding
 
 	if a == axis then
-		layout.size[axis] = layout.size[axis] + layout.gap * (#layout.children - 1)
+		styles.size[axis] = styles.size[axis] + styles.gap * (#layout.children - 1)
 	end
 
-	layout.size[axis] = layout.size[axis] + p[axis][1] + p[axis][2]
+	styles.size[axis] = styles.size[axis] + p[axis][1] + p[axis][2]
 
 	-- Fit label
 
-	if layout.label.text ~= "" and axis == 2 then
-		local wrd_size = client.getTextDimensions(layout.label.text, layout.size.x) * layout.label.scale
-		layout.size.y = math.max(layout.sizing.min.y, wrd_size.y)
+	if styles.label.text ~= "" and axis == 2 then
+		local wrd_size = client.getTextDimensions(styles.label.text, styles.size.x) * styles.label.scale
+		styles.size.y = math.max(styles.sizing.min.y, wrd_size.y)
 	end
 end
 
@@ -127,31 +128,32 @@ end
 ---@param layout FOXStencil.Layout
 ---@param axis integer
 function lib.grow(layout, axis)
-	local a, b = rotate(layout)
-	local p = pad(layout)
+	local styles = layout.styles
+	local a, b = rotate(styles) 
+    local p = pad(styles)
 
 	-- Find flexible
 
-	---@type FOXStencil.Layout[]
+	---@type FOXStencil.Styles[]
 	local flexible = {}
 
 	for i = 1, #layout.children do
-		local child = layout.children[i]
+		local child = layout.children[i].styles
 		if a == axis and child.sizing then
 			table.insert(flexible, child)
 		end
 		if b == axis and child.sizing then
-			child.size[axis] = layout.size[axis] - p[axis][1] - p[axis][2]
+			child.size[axis] = styles.size[axis] - p[axis][1] - p[axis][2]
 		end
 	end
 
 	-- Calculate remaining size
 
-	local rem = layout.size[a] - p[a][1] - p[a][2]
+	local rem = styles.size[a] - p[a][1] - p[a][2]
 	for i = 1, #layout.children do
-		rem = rem - layout.children[i].size[a]
+		rem = rem - layout.children[i].styles.size[a]
 	end
-	rem = rem - layout.gap * (#layout.children - 1)
+	rem = rem - styles.gap * (#layout.children - 1)
 
 	-- Grow and shrink along layout
 
@@ -201,43 +203,43 @@ function lib.grow(layout, axis)
 	-- Recurse children
 
 	for i = 1, #layout.children do
-		local child = layout.children[i]
-		lib.grow(child, axis)
+		lib.grow(layout.children[i], axis)
 	end
 end
 
 ---Recursively calculates position of all children
 ---@param layout FOXStencil.Layout
 function lib.position(layout)
-	local a, b = rotate(layout)
-	local p = pad(layout)
+	local styles = layout.styles
+    local a, b = rotate(styles) 
+	local p = pad(styles)
 
 	-- Distribute
 
 	local offset = p[a][1]
 	for i = 1, #layout.children do
-		local child = layout.children[i]
-		lib.position(child)
+		local child = layout.children[i].styles
+		lib.position(layout.children[i])
 
 		child.pos[a] = child.pos[a] + offset
 		child.pos[b] = child.pos[b] + p[b][1]
 
-		offset = offset + child.size[a] + layout.gap
+		offset = offset + child.size[a] + styles.gap
 	end
 
 	-- Align & Justify
 
-	local rem = math.max(layout.size[a] - offset + layout.gap - p[a][2], 0)
-	local inner = rem * layout.justify
-	local outer = rem * -(layout.justify - 1)
+	local rem = math.max(styles.size[a] - offset + styles.gap - p[a][2], 0)
+	local inner = rem * styles.justify
+	local outer = rem * -(styles.justify - 1)
 	local gap = #layout.children > 1 and inner / (#layout.children - 1) or 0
 
-	local y = math.max(layout.size[b] - p[b][1] - p[b][2], 0)
+	local y = math.max(styles.size[b] - p[b][1] - p[b][2], 0)
 
 	for i = 1, #layout.children do
-		local child = layout.children[i]
-		child.pos[a] = child.pos[a] + gap * (i - 1) + (outer * layout.align[a])
-		child.pos[b] = child.pos[b] + ((y - child.size[b]) * layout.align[b])
+		local child = layout.children[i].styles
+		child.pos[a] = child.pos[a] + gap * (i - 1) + (outer * styles.align[a])
+		child.pos[b] = child.pos[b] + ((y - child.size[b]) * styles.align[b])
 	end
 end
 
