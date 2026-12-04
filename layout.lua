@@ -1,7 +1,3 @@
----@class FOXStencil.Layouts
----@field default FOXStencil.Layout
----@field [string] FOXStencil.Layout
-
 ---@class FOXStencil.Styles
 ---@field pos Vector2?
 ---@field size Vector2?
@@ -15,7 +11,6 @@
 ---@field vertical boolean?
 ---@field label FOXStencil.Styles.Label?
 ---@field sprite FOXStencil.Styles.Sprite?
----@field children FOXStencil.Styles[]?
 
 ---@class FOXStencil.Styles.Sizing
 ---@field min Vector2?
@@ -37,24 +32,17 @@
 
 ---@class FOXStencil.Layout
 ---@field styles FOXStencil.Styles
+---@field children FOXStencil.Layout[]
 ---@field model ModelPart
 local class = {}
-class.__index = class
 
 ---@type FOXStencil.Styles
 local default = {}
 
----Restores this layout's initial styles
+---Restores this layout's initial styles. Calling this outside the layout algorithm might have unintended consequences!
 function class:restore()
-	local temp = {}
-	setmetatable(self.styles, {
-		__index = setmetatable(temp, {
-			__index = default,
-		}),
-		__newindex = function(_, k, v)
-			temp[k] = v
-		end,
-	})
+	local styles = getmetatable(self).__styles
+	self.styles = setmetatable({}, { __index = styles })
 end
 
 ---Creates a new layout with the given styles
@@ -62,10 +50,13 @@ end
 ---@return FOXStencil.Layout
 local function new(styles)
 	local self = setmetatable({
-		styles = styles,
+		styles = setmetatable({}, { __index = styles }),
+		children = {},
 		model = models:newPart("layout"):remove(),
-	}, class)
-	self:restore()
+	}, {
+		__index = class,
+		__styles = setmetatable(styles, { __index = default })
+	})
 	return self
 end
 
