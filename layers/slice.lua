@@ -21,7 +21,8 @@ function obj:draw()
 
 	local t, r, b, l = sprite.slice:unpack()
 	local atlas_w, atlas_h = sprite.uv_size:unpack()
-	local model_w, model_h = (styles.size + sprite.extend.yx + sprite.extend.wz --[[@as Vector2]]):unpack()
+	local e_x, e_y, e_z, e_w = (sprite.extend or vec(0, 0, 0, 0)):unpack()
+	local model_w, model_h = (styles.size + vec(e_y, e_x) + vec(e_w, e_z) --[[@as Vector2]]):unpack()
 
 	l = math.min(l, model_w / 2)
 	r = math.min(r, model_w / 2)
@@ -49,7 +50,7 @@ function obj:draw()
 			self.cell[y][x]
 				:uv((sprite.uv_pos + vec(e_atlas_x[x], e_atlas_y[y])) / dim)
 				:region(e_atlas_w[x] * 1000, e_atlas_h[y] * 1000)
-				:pos(-e_model_x[x] + sprite.extend.w, -e_model_y[y] + sprite.extend.x)
+				:pos(-e_model_x[x] + e_w, -e_model_y[y] + e_x)
 				:scale(e_model_w[x], e_model_h[y])
 				:visible(0 < e_atlas_w[x] and 0 < e_atlas_h[y])
 

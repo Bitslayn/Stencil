@@ -47,7 +47,17 @@
 local class = {}
 
 ---@type FOXStencil.Styles
-local default = {}
+local default = {
+	pos = vec(0, 0),
+	size = vec(0, 0),
+	color = vec(1, 1, 1, 1),
+	align = vec(0, 0),
+	margin = vec(0, 0, 0, 0),
+	padding = vec(0, 0, 0, 0),
+	gap = 0,
+	justify = 0,
+	vertical = false,
+}
 
 ---Restores this layout's initial styles. Calling this outside the layout algorithm might have unintended consequences!
 function class:restore()
