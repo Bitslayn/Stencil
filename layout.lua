@@ -218,14 +218,12 @@ end
 
 ---Creates ModelParts for this element and all of its children recursively
 ---@param layout FOXStencil.Layout
----@param lace number
----@param dist number
-function lib.draw(layout, lace, dist)
+function lib.draw(layout)
 	-- Recurse
 
 	local len = #layout.children
 	for i = 1, len do
-		lib.draw(layout.children[i], dist * i / len, 1 / len)
+		lib.draw(layout.children[i])
 	end
 
 	-- Draw elements
