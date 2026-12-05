@@ -73,9 +73,9 @@ function class:draw()
 	self.layers.border:draw()
 end
 
-local label = require("./layers/label")
-local sprite = require("./layers/slice")
-local border = require("./layers/border")
+local label = require("../layers/label")
+local sprite = require("../layers/slice")
+local border = require("../layers/border")
 
 ---Creates a new layout with the given styles
 ---@param styles FOXStencil.Styles
