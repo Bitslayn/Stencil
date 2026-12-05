@@ -12,6 +12,7 @@
 ---@field label FOXStencil.Styles.Label?
 ---@field sprite FOXStencil.Styles.Sprite?
 ---@field border FOXStencil.Styles.Border?
+---@field children FOXStencil.Styles[]?
 
 ---@class FOXStencil.Styles.Sizing
 ---@field min Vector2?
@@ -66,7 +67,7 @@ function class:restore()
 end
 
 function class:draw()
-	self.model:pos(self.styles.pos.xy_)
+	self.model:pos(-self.styles.pos:augmented())
 	self.layers.label:draw()
 	self.layers.sprite:draw()
 	self.layers.border:draw()
@@ -78,12 +79,13 @@ local border = require("./layers/border")
 
 ---Creates a new layout with the given styles
 ---@param styles FOXStencil.Styles
+---@param parent ModelPart?
 ---@return FOXStencil.Layout
-local function new(styles)
+local function new(styles, parent)
 	local self = setmetatable({
 		styles = setmetatable({}, { __index = styles }),
 		children = {},
-		model = models:newPart("layout"):remove(),
+		model = parent and parent:newPart("layout") or models:newPart("layout"):remove(),
 	}, {
 		__index = class,
 		__styles = setmetatable(styles, { __index = default }),
@@ -95,11 +97,29 @@ local function new(styles)
 		border = border(self),
 	}
 
+	if styles.children then
+		for i = 1, #styles.children do
+			self.children[i] = new(styles.children[i], self.model)
+		end
+	end
+
 	return self
 end
 
 ---@class FOXStencil.LayoutAlgorithm
 local lib = {}
+
+function class:layout()
+	self:restore()
+
+	lib.size(self, 1)
+	lib.grow(self, 1)
+	lib.size(self, 2)
+	lib.grow(self, 2)
+	lib.position(self)
+
+	lib.draw(self)
+end
 
 ---@param styles FOXStencil.Styles
 ---@return integer, integer
@@ -137,11 +157,15 @@ function lib.size(layout, axis)
 
 		if a == axis then
 			size = size + child.size[a]
-			styles.sizing.min[a] = styles.sizing.min[a] + child.sizing.min[a]
+			if styles.sizing then
+				styles.sizing.min[a] = styles.sizing.min[a] + child.sizing.min[a]
+			end
 		end
 		if b == axis then
 			styles.size[b] = math.max(styles.size[b], child.size[b])
-			styles.sizing.min[b] = math.max(styles.sizing.min[b], child.sizing.min[b])
+			if styles.sizing then
+				styles.sizing.min[b] = math.max(styles.sizing.min[b], child.sizing.min[b])
+			end
 		end
 	end
 	styles.size[a] = math.max(styles.size[a], size)
@@ -156,9 +180,9 @@ function lib.size(layout, axis)
 
 	-- Fit label
 
-	if styles.label.text ~= "" and axis == 2 then
-		local wrd_size = client.getTextDimensions(styles.label.text, styles.size.x) * styles.label.scale
-		styles.size.y = math.max(styles.sizing.min.y, wrd_size.y)
+	if styles.label then
+		local wrd_size = client.getTextDimensions(styles.label.text or "", styles.size.x) * (styles.label.scale or 1)
+		styles.size[axis] = math.max(styles.size[axis], wrd_size[axis])
 	end
 end
 
@@ -259,8 +283,8 @@ function lib.position(layout)
 		local child = layout.children[i].styles
 		lib.position(layout.children[i])
 
-		child.pos[a] = child.pos[a] + offset
-		child.pos[b] = child.pos[b] + p[b][1]
+		local pos = { offset, p[b][1] }
+		child.pos = child.pos + vec(pos[a], pos[b])
 
 		offset = offset + child.size[a] + styles.gap
 	end
