@@ -20,15 +20,6 @@ local function pad(styles)
 	}
 end
 
----Recursively restores all child layouts
----@param layout FOXStencil.Layout
-function lib.restore(layout)
-	layout:restore()
-	for i = 1, #layout.children do
-		lib.restore(layout.children[i])
-	end
-end
-
 ---Recursively calculates size of all children
 ---@param layout FOXStencil.Layout
 ---@param axis integer

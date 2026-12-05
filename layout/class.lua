@@ -68,8 +68,15 @@ end
 
 local algorithm = require("./algorithm")
 
+local function restore(layout)
+	layout:restore()
+	for i = 1, #layout.children do
+		restore(layout.children[i])
+	end
+end
+
 function class:layout()
-	algorithm.restore(self)
+	restore(self)
 
 	algorithm.size(self, 1)
 	algorithm.grow(self, 1)
