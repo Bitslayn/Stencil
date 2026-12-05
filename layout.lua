@@ -110,7 +110,7 @@ end
 local lib = {}
 
 function class:layout()
-	self:restore()
+	lib.restore(self)
 
 	lib.size(self, 1)
 	lib.grow(self, 1)
@@ -138,6 +138,15 @@ local function pad(styles)
 		{ styles.padding[4], styles.padding[2] }, -- x: left, right
 		{ styles.padding[1], styles.padding[3] }, -- y: top, bottom
 	}
+end
+
+---Recursively restores all child layouts
+---@param layout FOXStencil.Layout
+function lib.restore(layout)
+	layout:restore()
+	for i = 1, #layout.children do
+		lib.restore(layout.children[i])
+	end
 end
 
 ---Recursively calculates size of all children
