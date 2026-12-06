@@ -4,6 +4,10 @@
 
 ## Checklist
 
-- [ ] Write new element and layout classes
-- [ ] Remove the old elements and migrate layout algorithm changes
-- [ ] Fix text wrapping
+- [ ] Get monolayouts working
+- [ ] Get polylayouts working
+- [ ] Write API for elements to manage layouts
+- [ ] Write all element builders
+
+- [ ] Write wiki and docs
+- [ ] Release
