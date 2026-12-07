@@ -117,7 +117,7 @@ function class:draw()
 end
 
 local label = require("../layers/label")
-local sprite = require("../layers/slice")
+local sprite = require("../layers/sprite")
 local border = require("../layers/border")
 
 ---Creates a new layout with the given styles
