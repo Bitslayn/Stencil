@@ -163,9 +163,8 @@ function lib.position(layout)
 		local child = layout.children[i].styles
 		lib.position(layout.children[i])
 
-		local pos = { offset, p[b][1] }
-		child.pos = child.pos + vec(pos[a], pos[b])
-
+		child.pos[a] = child.pos[a] + offset
+		child.pos[b] = child.pos[b] + p[b][1]
 		offset = offset + child.size[a] + styles.gap
 	end
 
