@@ -1,5 +1,5 @@
 ---@class FOXStencil.Layers.Slice: FOXStencil.Layers
----@field styles FOXStencil.Styles
+---@field layout FOXStencil.Layout
 ---@field root ModelPart
 ---@field cell SpriteTask[][]
 local obj = {}
@@ -7,7 +7,7 @@ obj.__index = obj
 
 ---Updates the current slice
 function obj:draw()
-	local styles = self.styles
+	local styles = self.layout.styles
 	local sprite = styles.sprite
 
 	local visible = sprite and sprite.texture ~= nil
@@ -67,7 +67,7 @@ end
 ---@return FOXStencil.Layers.Slice
 return function(layout)
 	local self = setmetatable({
-		styles = layout.styles,
+		layout = layout,
 		root = layout.model:newPart("sprite"),
 		cell = {},
 	}, obj)

@@ -1,5 +1,5 @@
 ---@class FOXStencil.Layers.Border: FOXStencil.Layers
----@field styles FOXStencil.Styles
+---@field layout FOXStencil.Layout
 ---@field root ModelPart
 ---@field line SpriteTask[]
 local obj = {}
@@ -7,7 +7,7 @@ obj.__index = obj
 
 ---Updates the current outline
 function obj:draw()
-	local styles = self.styles
+	local styles = self.layout.styles
 	local border = styles.border
 
 	local visible = border and (border.weight or vec(1, 1, 1, 1)):length() > 0
@@ -43,7 +43,7 @@ end
 ---@return FOXStencil.Layers.Border
 return function(layout)
 	local self = setmetatable({
-		styles = layout.styles,
+		layout = layout,
 		root = layout.model:newPart("border"),
 		line = {},
 	}, obj)

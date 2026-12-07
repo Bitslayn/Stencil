@@ -1,5 +1,5 @@
 ---@class FOXStencil.Layers.Label: FOXStencil.Layers
----@field styles FOXStencil.Styles
+---@field layout FOXStencil.Layout
 ---@field text TextTask
 local obj = {}
 obj.__index = obj
@@ -16,7 +16,7 @@ local function apply_styles(str, styles)
 end
 
 function obj:draw()
-	local styles = self.styles
+	local styles = self.layout.styles
 	local label = styles.label
 
 	local visible = label and label.text ~= ""
@@ -39,7 +39,7 @@ end
 ---@return FOXStencil.Layers.Label
 return function(layout)
 	local self = setmetatable({
-		styles = layout.styles,
+		layout = layout,
 		text = layout.model:newText("label"):pos(0, 0, -1),
 	}, obj)
 
