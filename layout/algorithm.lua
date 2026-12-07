@@ -37,13 +37,13 @@ function lib.size(layout, axis)
 
 		if a == axis then
 			size = size + child.size[a]
-			if styles.sizing then
+			if rawget(styles, "sizing") then
 				styles.sizing.min[a] = styles.sizing.min[a] + child.sizing.min[a]
 			end
 		end
 		if b == axis then
 			styles.size[b] = math.max(styles.size[b], child.size[b])
-			if styles.sizing then
+			if rawget(styles, "sizing") then
 				styles.sizing.min[b] = math.max(styles.sizing.min[b], child.sizing.min[b])
 			end
 		end
@@ -81,10 +81,10 @@ function lib.grow(layout, axis)
 
 	for i = 1, #layout.children do
 		local child = layout.children[i].styles
-		if a == axis and child.sizing then
+		if a == axis and rawget(child, "sizing") then
 			table.insert(flexible, child)
 		end
-		if b == axis and child.sizing then
+		if b == axis and rawget(child, "sizing") then
 			child.size[axis] = styles.size[axis] - p[axis][1] - p[axis][2]
 		end
 	end

@@ -1,8 +1,8 @@
 ---@class FOXStencil.Styles
 ---@field pos Vector2?
 ---@field size Vector2?
----@field color Vector3|Vector4?
 ---@field sizing FOXStencil.Styles.Sizing?
+---@field color Vector3|Vector4?
 ---@field align Vector2?
 ---@field margin Vector4?
 ---@field padding Vector4?
@@ -51,6 +51,9 @@ local class = {}
 local default = {
 	pos = vec(0, 0),
 	size = vec(0, 0),
+	sizing = {
+		min = vec(0, 0), max = vec(0, 0),
+	},
 	color = vec(1, 1, 1, 1),
 	align = vec(0, 0),
 	margin = vec(0, 0, 0, 0),
@@ -58,6 +61,25 @@ local default = {
 	gap = 0,
 	justify = 0,
 	vertical = false,
+	label = {
+		text = "",
+		scale = 1,
+		shadow = false,
+		outline = nil,
+		wrap = true,
+	},
+	sprite = {
+		texture = nil,
+		uv_pos = vec(0, 0),
+		uv_size = vec(0, 0),
+		grid = false,
+		extend = vec(0, 0, 0, 0),
+		slice = vec(0, 0, 0, 0),
+	},
+	border = {
+		extend = vec(0, 0, 0, 0),
+		weight = vec(0, 0, 0, 0),
+	},
 }
 
 ---Restores this layout's initial styles. Calling this outside the layout algorithm might have unintended consequences!
