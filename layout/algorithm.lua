@@ -28,6 +28,12 @@ function lib.size(layout, axis)
 	local a, b = rotate(styles)
 	local p = pad(styles)
 
+	-- Initialize
+	styles.size = styles.size:copy()
+	if rawget(styles, "sizing") then
+		styles.sizing.min = styles.sizing.min:copy()
+	end
+
 	-- Fit children
 
 	local size = 0
@@ -40,8 +46,7 @@ function lib.size(layout, axis)
 			if rawget(styles, "sizing") then
 				styles.sizing.min[a] = styles.sizing.min[a] + child.sizing.min[a]
 			end
-		end
-		if b == axis then
+		else
 			styles.size[b] = math.max(styles.size[b], child.size[b])
 			if rawget(styles, "sizing") then
 				styles.sizing.min[b] = math.max(styles.sizing.min[b], child.sizing.min[b])
@@ -162,6 +167,9 @@ function lib.position(layout)
 	for i = 1, #layout.children do
 		local child = layout.children[i].styles
 		lib.position(layout.children[i])
+
+		-- Initialize
+		child.pos = child.pos:copy()
 
 		child.pos[a] = child.pos[a] + offset
 		child.pos[b] = child.pos[b] + p[b][1]
