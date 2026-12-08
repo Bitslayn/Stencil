@@ -156,4 +156,4 @@ local function new(styles, parent)
 	return self
 end
 
-return new
+return { new = new }
