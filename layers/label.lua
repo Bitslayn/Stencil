@@ -4,22 +4,11 @@
 local obj = {}
 obj.__index = obj
 
----@param str string
----@param styles {color: string?, obfuscated: boolean?, bold: boolean?, strikethrough: boolean?, underlined: boolean?, italic: boolean?}
----@return string
----@nodiscard
-local function apply_styles(str, styles)
-	local ok, json = pcall(parseJson, str)
-	styles.text = ""
-	styles.extra = { ok and json or str }
-	return toJson(styles)
-end
-
 function obj:draw()
 	local styles = self.layout.styles
 	local label = styles.label
 
-	local visible = label and label.text ~= ""
+	local visible = label and client.getTextDimensions(label.text):length() > 0
 	self.text:visible(visible)
 
 	if not visible then return end
