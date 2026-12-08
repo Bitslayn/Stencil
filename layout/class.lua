@@ -1,3 +1,9 @@
+---@class FOXStencil.Styles: FOXStencil.Styles.*INTERNAL*
+---@field sizing FOXStencil.Styles.Sizing?
+---@field label FOXStencil.Styles.Label?
+---@field sprite FOXStencil.Styles.Sprite?
+---@field border FOXStencil.Styles.Border?
+---@field children FOXStencil.Styles[]?
 ---@class FOXStencil.Styles.*INTERNAL*
 ---@field pos Vector2?
 ---@field size Vector2?
@@ -25,6 +31,8 @@ local default_styles = {
 	vertical = false,
 }
 
+
+---@class FOXStencil.Styles.Sizing: FOXStencil.Styles.Sizing.*INTERNAL*
 ---@class FOXStencil.Styles.Sizing.*INTERNAL*
 ---@field min Vector2?
 ---@field max Vector2?
@@ -33,6 +41,7 @@ local default_sizing = {
 	max = vec(0, 0),
 }
 
+---@class FOXStencil.Styles.Label: FOXStencil.Styles.Label.*INTERNAL*
 ---@class FOXStencil.Styles.Label.*INTERNAL*
 ---@field text string?
 ---@field scale number?
@@ -47,6 +56,7 @@ local default_label = {
 	wrap = true,
 }
 
+---@class FOXStencil.Styles.Sprite: FOXStencil.Styles.Sprite.*INTERNAL*
 ---@class FOXStencil.Styles.Sprite.*INTERNAL*
 ---@field texture Texture?
 ---@field uv_pos Vector2?
@@ -63,6 +73,7 @@ local default_sprite = {
 	slice = vec(0, 0, 0, 0),
 }
 
+---@class FOXStencil.Styles.Border: FOXStencil.Styles.Border.*INTERNAL*
 ---@class FOXStencil.Styles.Border.*INTERNAL*
 ---@field weight Vector4?
 ---@field extend Vector4?
