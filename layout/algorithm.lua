@@ -66,7 +66,7 @@ function lib.size(layout, axis)
 	-- Fit label
 
 	if styles.label then
-		local wrd_size = client.getTextDimensions(styles.label.text or "", styles.size.x) * (styles.label.scale or 1)
+		local wrd_size = client.getTextDimensions(styles.label.text, styles.size.x) * styles.label.scale
 		styles.size[axis] = math.max(styles.size[axis], wrd_size[axis])
 	end
 end
