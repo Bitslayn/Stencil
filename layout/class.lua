@@ -82,13 +82,10 @@ local default_border = {
 local class = {}
 
 local function restore(layout)
-	local meta = getmetatable(layout)
-	layout.styles = setmetatable({}, { __index = setmetatable(meta.styles, { __index = default_styles }) })
-
-	layout.styles.sizing = layout.styles.sizing and setmetatable({}, { __index = setmetatable(meta.sizing, { __index = default_sizing }) }) or nil
-	layout.styles.label = layout.styles.label and setmetatable({}, { __index = setmetatable(meta.label, { __index = default_label }) }) or nil
-	layout.styles.sprite = layout.styles.sprite and setmetatable({}, { __index = setmetatable(meta.sprite, { __index = default_sprite }) }) or nil
-	layout.styles.border = layout.styles.border and setmetatable({}, { __index = setmetatable(meta.border, { __index = default_border }) }) or nil
+	layout.styles = setmetatable({}, { __index = getmetatable(layout).__styles })
+	for key, value in pairs(getmetatable(layout).__deepstyles) do
+		layout.styles[key] = setmetatable({}, { __index = value })
+	end
 end
 
 local function restore_all(layout)
@@ -133,11 +130,13 @@ local function new(styles, parent)
 		model = parent and parent:newPart("layout") or models:newPart("layout"):remove(),
 	}, {
 		__index = class,
-		styles = styles,
-		sizing = styles.sizing,
-		label = styles.label,
-		sprite = styles.sprite,
-		border = styles.border,
+		__styles = setmetatable(styles, { __index = default_styles }),
+		__deepstyles = {
+			sizing = styles.sizing and setmetatable(styles.sizing, { __index = default_sizing }),
+			label = styles.label and setmetatable(styles.label, { __index = default_label }),
+			sprite = styles.sprite and setmetatable(styles.sprite, { __index = default_sprite }),
+			border = styles.border and setmetatable(styles.border, { __index = default_border }),
+		},
 	})
 
 	restore(self)
