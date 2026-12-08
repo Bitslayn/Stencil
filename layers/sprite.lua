@@ -21,7 +21,7 @@ function obj:draw()
 
 	local t, r, b, l = sprite.slice:unpack()
 	local atlas_w, atlas_h = sprite.uv_size:unpack()
-	local e_x, e_y, e_z, e_w = (sprite.extend or vec(0, 0, 0, 0)):unpack()
+	local e_x, e_y, e_z, e_w = sprite.extend:unpack()
 	local model_w, model_h = (styles.size + vec(e_y, e_x) + vec(e_w, e_z) --[[@as Vector2]]):unpack()
 
 	l = math.min(l, model_w / 2)

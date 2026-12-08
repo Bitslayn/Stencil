@@ -10,15 +10,15 @@ function obj:draw()
 	local styles = self.layout.styles
 	local border = styles.border
 
-	local visible = border and (border.weight or vec(1, 1, 1, 1)):length() > 0
+	local visible = border and border.weight:length() > 0
 	self.root:visible(visible)
 
 	if not visible then return end
 
 	---@cast border FOXStencil.Styles.Border
 
-	local w_t, w_r, w_b, w_l = (border.weight or vec(1, 1, 1, 1)):unpack()
-	local e_t, e_r, e_b, e_l = (border.extend or vec(0, 0, 0, 0)):unpack()
+	local w_t, w_r, w_b, w_l = border.weight:unpack()
+	local e_t, e_r, e_b, e_l = border.extend:unpack()
 
 	local w, h = styles.size:unpack()
 
