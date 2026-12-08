@@ -12,8 +12,8 @@
 ---@field align Vector2?
 ---@field margin Vector4?
 ---@field padding Vector4?
----@field gap number? DEPRECATION NOTICE
----@field justify number? DEPRECATION NOTICE
+---@field gap number?
+---@field justify number?
 ---@field vertical boolean?
 ---@field label FOXStencil.Styles.Label.*INTERNAL*?
 ---@field sprite FOXStencil.Styles.Sprite.*INTERNAL*?
@@ -92,6 +92,7 @@ local default_border = {
 ---@field layers table<string, FOXStencil.Layers>
 local class = {}
 
+---@param layout FOXStencil.Layout
 local function restore(layout)
 	layout.styles = setmetatable({}, { __index = getmetatable(layout).__styles })
 	for key, value in pairs(getmetatable(layout).__deepstyles) do
@@ -99,6 +100,7 @@ local function restore(layout)
 	end
 end
 
+---@param layout FOXStencil.Layout
 local function restore_all(layout)
 	restore(layout)
 	for i = 1, #layout.children do

@@ -12,7 +12,7 @@ local function rotate(styles)
 end
 
 ---@param styles FOXStencil.Styles.*INTERNAL*
----@return [{[1]: number, [2]: number}, {[1]: number, [2]: number}]
+---@return [([number, number]), [number, number]]
 local function pad(styles)
 	return {
 		{ styles.padding[4], styles.padding[2] }, -- x: left, right
