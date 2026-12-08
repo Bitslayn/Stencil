@@ -24,7 +24,7 @@ function obj:draw()
 
 	if not visible then return end
 
-	---@cast label FOXStencil.Styles.Label
+	---@cast label FOXStencil.Styles.Label.*INTERNAL*
 
 	self.text:text(label.text)
 		:scale(label.scale)

@@ -15,7 +15,7 @@ function obj:draw()
 
 	if not visible then return end
 
-	---@cast sprite FOXStencil.Styles.Sprite
+	---@cast sprite FOXStencil.Styles.Sprite.*INTERNAL*
 
 	local dim = sprite.texture:getDimensions()
 

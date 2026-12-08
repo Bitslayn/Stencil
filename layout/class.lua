@@ -1,7 +1,7 @@
----@class FOXStencil.Styles
+---@class FOXStencil.Styles.*INTERNAL*
 ---@field pos Vector2?
 ---@field size Vector2?
----@field sizing FOXStencil.Styles.Sizing?
+---@field sizing FOXStencil.Styles.Sizing.*INTERNAL*?
 ---@field color Vector3|Vector4?
 ---@field align Vector2?
 ---@field margin Vector4?
@@ -9,10 +9,10 @@
 ---@field gap number? DEPRECATION NOTICE
 ---@field justify number? DEPRECATION NOTICE
 ---@field vertical boolean?
----@field label FOXStencil.Styles.Label?
----@field sprite FOXStencil.Styles.Sprite?
----@field border FOXStencil.Styles.Border?
----@field children FOXStencil.Styles[]?
+---@field label FOXStencil.Styles.Label.*INTERNAL*?
+---@field sprite FOXStencil.Styles.Sprite.*INTERNAL*?
+---@field border FOXStencil.Styles.Border.*INTERNAL*?
+---@field children FOXStencil.Styles.*INTERNAL*[]?
 local default_styles = {
 	pos = vec(0, 0),
 	size = vec(0, 0),
@@ -25,7 +25,7 @@ local default_styles = {
 	vertical = false,
 }
 
----@class FOXStencil.Styles.Sizing
+---@class FOXStencil.Styles.Sizing.*INTERNAL*
 ---@field min Vector2?
 ---@field max Vector2?
 local default_sizing = {
@@ -33,7 +33,7 @@ local default_sizing = {
 	max = vec(0, 0),
 }
 
----@class FOXStencil.Styles.Label
+---@class FOXStencil.Styles.Label.*INTERNAL*
 ---@field text string?
 ---@field scale number?
 ---@field shadow boolean?
@@ -47,7 +47,7 @@ local default_label = {
 	wrap = true,
 }
 
----@class FOXStencil.Styles.Sprite
+---@class FOXStencil.Styles.Sprite.*INTERNAL*
 ---@field texture Texture?
 ---@field uv_pos Vector2?
 ---@field uv_size Vector2?
@@ -63,7 +63,7 @@ local default_sprite = {
 	slice = vec(0, 0, 0, 0),
 }
 
----@class FOXStencil.Styles.Border
+---@class FOXStencil.Styles.Border.*INTERNAL*
 ---@field weight Vector4?
 ---@field extend Vector4?
 local default_border = {
@@ -75,7 +75,7 @@ local default_border = {
 ---@field draw function
 
 ---@class FOXStencil.Layout
----@field styles FOXStencil.Styles
+---@field styles FOXStencil.Styles.*INTERNAL*
 ---@field children FOXStencil.Layout[]
 ---@field model ModelPart
 ---@field layers table<string, FOXStencil.Layers>

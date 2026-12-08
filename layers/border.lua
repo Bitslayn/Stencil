@@ -15,7 +15,7 @@ function obj:draw()
 
 	if not visible then return end
 
-	---@cast border FOXStencil.Styles.Border
+	---@cast border FOXStencil.Styles.Border.*INTERNAL*
 
 	local w_t, w_r, w_b, w_l = border.weight:unpack()
 	local e_t, e_r, e_b, e_l = border.extend:unpack()
