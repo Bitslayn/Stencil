@@ -13,10 +13,25 @@
 ---@field sprite FOXStencil.Styles.Sprite?
 ---@field border FOXStencil.Styles.Border?
 ---@field children FOXStencil.Styles[]?
+local default_styles = {
+	pos = vec(0, 0),
+	size = vec(0, 0),
+	color = vec(1, 1, 1, 1),
+	align = vec(0, 0),
+	margin = vec(0, 0, 0, 0),
+	padding = vec(0, 0, 0, 0),
+	gap = 0,
+	justify = 0,
+	vertical = false,
+}
 
 ---@class FOXStencil.Styles.Sizing
 ---@field min Vector2?
 ---@field max Vector2?
+local default_sizing = {
+	min = vec(0, 0),
+	max = vec(0, 0),
+}
 
 ---@class FOXStencil.Styles.Label
 ---@field text string?
@@ -24,6 +39,13 @@
 ---@field shadow boolean?
 ---@field outline Vector3?
 ---@field wrap boolean?
+local default_label = {
+	text = "",
+	scale = 1,
+	shadow = false,
+	outline = nil,
+	wrap = true,
+}
 
 ---@class FOXStencil.Styles.Sprite
 ---@field texture Texture?
@@ -32,10 +54,22 @@
 ---@field grid boolean?
 ---@field extend Vector4?
 ---@field slice Vector4?
+local default_sprite = {
+	texture = nil,
+	uv_pos = vec(0, 0),
+	uv_size = vec(0, 0),
+	grid = false,
+	extend = vec(0, 0, 0, 0),
+	slice = vec(0, 0, 0, 0),
+}
 
 ---@class FOXStencil.Styles.Border
 ---@field weight Vector4?
 ---@field extend Vector4?
+local default_border = {
+	extend = vec(0, 0, 0, 0),
+	weight = vec(0, 0, 0, 0),
+}
 
 ---@class FOXStencil.Layers
 ---@field draw function
@@ -47,58 +81,27 @@
 ---@field layers table<string, FOXStencil.Layers>
 local class = {}
 
----@type FOXStencil.Styles
-local default = {
-	pos = vec(0, 0),
-	size = vec(0, 0),
-	sizing = {
-		min = vec(0, 0), max = vec(0, 0),
-	},
-	color = vec(1, 1, 1, 1),
-	align = vec(0, 0),
-	margin = vec(0, 0, 0, 0),
-	padding = vec(0, 0, 0, 0),
-	gap = 0,
-	justify = 0,
-	vertical = false,
-	label = {
-		text = "",
-		scale = 1,
-		shadow = false,
-		outline = nil,
-		wrap = true,
-	},
-	sprite = {
-		texture = nil,
-		uv_pos = vec(0, 0),
-		uv_size = vec(0, 0),
-		grid = false,
-		extend = vec(0, 0, 0, 0),
-		slice = vec(0, 0, 0, 0),
-	},
-	border = {
-		extend = vec(0, 0, 0, 0),
-		weight = vec(0, 0, 0, 0),
-	},
-}
+local function restore(layout)
+	local meta = getmetatable(layout)
+	layout.styles = setmetatable({}, { __index = setmetatable(meta.styles, { __index = default_styles }) })
 
----Restores this layout's initial styles. Calling this outside the layout algorithm might have unintended consequences!
-function class:restore()
-	local styles = getmetatable(self).__styles
-	self.styles = setmetatable({}, { __index = styles })
+	layout.styles.sizing = layout.styles.sizing and setmetatable({}, { __index = setmetatable(meta.sizing, { __index = default_sizing }) }) or nil
+	layout.styles.label = layout.styles.label and setmetatable({}, { __index = setmetatable(meta.label, { __index = default_label }) }) or nil
+	layout.styles.sprite = layout.styles.sprite and setmetatable({}, { __index = setmetatable(meta.sprite, { __index = default_sprite }) }) or nil
+	layout.styles.border = layout.styles.border and setmetatable({}, { __index = setmetatable(meta.border, { __index = default_border }) }) or nil
+end
+
+local function restore_all(layout)
+	restore(layout)
+	for i = 1, #layout.children do
+		restore_all(layout.children[i])
+	end
 end
 
 local algorithm = require("./algorithm")
 
-local function restore(layout)
-	layout:restore()
-	for i = 1, #layout.children do
-		restore(layout.children[i])
-	end
-end
-
 function class:layout()
-	restore(self)
+	restore_all(self)
 
 	algorithm.size(self, 1)
 	algorithm.grow(self, 1)
@@ -126,13 +129,18 @@ local border = require("../layers/border")
 ---@return FOXStencil.Layout
 local function new(styles, parent)
 	local self = setmetatable({
-		styles = setmetatable({}, { __index = styles }),
 		children = {},
 		model = parent and parent:newPart("layout") or models:newPart("layout"):remove(),
 	}, {
 		__index = class,
-		__styles = setmetatable(styles, { __index = default }),
+		styles = styles,
+		sizing = styles.sizing,
+		label = styles.label,
+		sprite = styles.sprite,
+		border = styles.border,
 	})
+
+	restore(self)
 
 	self.layers = {
 		label = label(self),
