@@ -1,20 +1,16 @@
 ---@param lib FOXStencil
 return function(lib)
-	---@class FOXStencil
-	lib = lib
-	lib.input = lib.input or {}
-	lib.input.button = {}
-
 	---@class FOXStencil.Button.Styles
 	---@field label string?
 	---@field icon Texture?
 	---@field color Vector3|Vector4?
 
+	---Creates a new button element. Buttons can be colored, and have a label and icon.
 	---@param styles FOXStencil.Button.Styles
-	function lib.input.button.new(styles)
-		local button_label = lib.layout.new({
+	return function(styles)
+		local button_label = styles.label and lib.layout.new({
 			label = {
-				text = styles.label or "Button",
+				text = styles.label,
 			},
 		})
 
@@ -29,6 +25,7 @@ return function(lib)
 		local color = styles.color or lib.theme.colors.body
 
 		local button = lib.layout.new({
+			size = vec(12, 9),
 			color = color,
 			sprite = lib.theme.slices.raised,
 			padding = vec(3, 3, 3, 3),
