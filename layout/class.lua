@@ -3,7 +3,7 @@
 ---@field label FOXStencil.Styles.Label?
 ---@field sprite FOXStencil.Styles.Sprite?
 ---@field border FOXStencil.Styles.Border?
----@field children FOXStencil.Layout[]|FOXStencil.Styles[]?
+---@field children (FOXStencil.Layout|FOXStencil.Styles)[]?
 ---@class FOXStencil.Styles.*INTERNAL*
 ---@field pos Vector2?
 ---@field size Vector2?
