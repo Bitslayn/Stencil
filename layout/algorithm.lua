@@ -25,6 +25,7 @@ end
 ---@param axis integer
 function lib.size(layout, axis)
 	local styles = layout.styles
+	if styles.baked then return end
 	local a, b = rotate(styles)
 	local p = pad(styles)
 
@@ -76,6 +77,7 @@ end
 ---@param axis integer
 function lib.grow(layout, axis)
 	local styles = layout.styles
+	if styles.baked then return end
 	local a, b = rotate(styles)
 	local p = pad(styles)
 
@@ -158,6 +160,7 @@ end
 ---@param layout FOXStencil.Layout
 function lib.position(layout)
 	local styles = layout.styles
+	if styles.baked then return end
 	local a, b = rotate(styles)
 	local p = pad(styles)
 
@@ -190,21 +193,6 @@ function lib.position(layout)
 		child.pos[a] = child.pos[a] + gap * (i - 1) + (outer * styles.align[a])
 		child.pos[b] = child.pos[b] + ((y - child.size[b]) * styles.align[b])
 	end
-end
-
----Creates ModelParts for this element and all of its children recursively
----@param layout FOXStencil.Layout
-function lib.draw(layout)
-	-- Recurse
-
-	local len = #layout.children
-	for i = 1, len do
-		lib.draw(layout.children[i])
-	end
-
-	-- Draw elements
-
-	layout:draw()
 end
 
 return lib

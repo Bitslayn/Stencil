@@ -3,7 +3,7 @@
 ---@field label FOXStencil.Styles.Label?
 ---@field sprite FOXStencil.Styles.Sprite?
 ---@field border FOXStencil.Styles.Border?
----@field children FOXStencil.Styles[]?
+---@field children FOXStencil.Layout[]|FOXStencil.Styles[]?
 ---@class FOXStencil.Styles.*INTERNAL*
 ---@field pos Vector2?
 ---@field size Vector2?
@@ -19,6 +19,7 @@
 ---@field sprite FOXStencil.Styles.Sprite.*INTERNAL*?
 ---@field border FOXStencil.Styles.Border.*INTERNAL*?
 ---@field children FOXStencil.Styles.*INTERNAL*[]?
+---@field baked boolean?
 local default_styles = {
 	pos = vec(0, 0),
 	size = vec(0, 0),
@@ -88,7 +89,8 @@ local default_border = {
 ---@class FOXStencil.Layout
 ---@field styles FOXStencil.Styles.*INTERNAL*
 ---@field children FOXStencil.Layout[]
----@field model ModelPart
+---@field root ModelPart
+---@field part ModelPart
 ---@field layers table<string, FOXStencil.Layers>
 local class = {}
 
@@ -108,25 +110,42 @@ local function restore_all(layout)
 	end
 end
 
-local algorithm = require("./algorithm")
+---@param layout FOXStencil.Layout
+local function draw(layout)
+	if layout.styles.baked then return end
 
-function class:layout()
-	restore_all(self)
+	-- Recurse
 
-	algorithm.size(self, 1)
-	algorithm.grow(self, 1)
-	algorithm.size(self, 2)
-	algorithm.grow(self, 2)
-	algorithm.position(self)
+	local len = #layout.children
+	for i = 1, len do
+		draw(layout.children[i])
+	end
 
-	algorithm.draw(self)
+	-- Draw elements
+
+	layout.part:pos(-layout.styles.pos:augmented())
+	layout.layers.label:draw()
+	layout.layers.sprite:draw()
+	layout.layers.border:draw()
+
+	if not layout.styles.sizing then
+		layout.styles.baked = true
+	end
 end
 
-function class:draw()
-	self.model:pos(-self.styles.pos:augmented())
-	self.layers.label:draw()
-	self.layers.sprite:draw()
-	self.layers.border:draw()
+local algorithm = require("./algorithm")
+
+---@param layout FOXStencil.Layout
+local function render(layout)
+	restore_all(layout)
+
+	algorithm.size(layout, 1)
+	algorithm.grow(layout, 1)
+	algorithm.size(layout, 2)
+	algorithm.grow(layout, 2)
+	algorithm.position(layout)
+
+	draw(layout)
 end
 
 local label = require("../layers/label")
@@ -138,9 +157,13 @@ local border = require("../layers/border")
 ---@param parent ModelPart?
 ---@return FOXStencil.Layout
 local function new(styles, parent)
+	local root = parent and parent:newPart("root") or models:newPart("root"):remove()
+	local part = root:newPart("part")
+
 	local self = setmetatable({
 		children = {},
-		model = parent and parent:newPart("layout") or models:newPart("layout"):remove(),
+		root = root,
+		part = part,
 	}, {
 		__index = class,
 		__styles = setmetatable(styles, { __index = default_styles }),
@@ -150,6 +173,7 @@ local function new(styles, parent)
 			sprite = styles.sprite and setmetatable(styles.sprite, { __index = default_sprite }),
 			border = styles.border and setmetatable(styles.border, { __index = default_border }),
 		},
+		__type = "FOXStencil.Layout",
 	})
 
 	restore(self)
@@ -162,9 +186,17 @@ local function new(styles, parent)
 
 	if styles.children then
 		for i = 1, #styles.children do
-			self.children[i] = new(styles.children[i], self.model)
+			local child = styles.children[i]
+			if type(child) == "FOXStencil.Layout" then
+				self.part:addChild(child.root:copy("root"))
+				self.children[i] = child --[[@as FOXStencil.Layout]]
+			else
+				self.children[i] = new(child --[[@as FOXStencil.Styles]], self.part)
+			end
 		end
 	end
+
+	render(self)
 
 	return self
 end

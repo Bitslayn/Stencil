@@ -68,7 +68,7 @@ end
 return function(layout)
 	local self = setmetatable({
 		layout = layout,
-		root = layout.model:newPart("sprite"),
+		root = layout.part:newPart("sprite"),
 		cell = {},
 	}, obj)
 

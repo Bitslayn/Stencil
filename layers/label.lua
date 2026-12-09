@@ -29,7 +29,7 @@ end
 return function(layout)
 	local self = setmetatable({
 		layout = layout,
-		text = layout.model:newText("label"):pos(0, 0, -1),
+		text = layout.part:newText("label"):pos(0, 0, -1),
 	}, obj)
 
 	return self

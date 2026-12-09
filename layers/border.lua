@@ -44,7 +44,7 @@ end
 return function(layout)
 	local self = setmetatable({
 		layout = layout,
-		root = layout.model:newPart("border"),
+		root = layout.part:newPart("border"),
 		line = {},
 	}, obj)
 

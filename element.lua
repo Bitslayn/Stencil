@@ -1,2 +1,0 @@
----@class FOXStencil.Element
----@field layouts FOXStencil.Layouts
