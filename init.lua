@@ -11,5 +11,6 @@ lib.input = {}
 lib.input.button = { new = require("./library/widgets/input/button")(lib) }
 
 lib.container = {}
+lib.container.window = { new = require("./library/widgets/container/window")(lib) }
 
 return lib
