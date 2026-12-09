@@ -25,7 +25,6 @@ end
 ---@param axis integer
 function lib.size(layout, axis)
 	local styles = layout.styles
-	if styles.baked then return end
 	local a, b = rotate(styles)
 	local p = pad(styles)
 
@@ -77,7 +76,6 @@ end
 ---@param axis integer
 function lib.grow(layout, axis)
 	local styles = layout.styles
-	if styles.baked then return end
 	local a, b = rotate(styles)
 	local p = pad(styles)
 
@@ -160,7 +158,6 @@ end
 ---@param layout FOXStencil.Layout
 function lib.position(layout)
 	local styles = layout.styles
-	if styles.baked then return end
 	local a, b = rotate(styles)
 	local p = pad(styles)
 

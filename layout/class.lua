@@ -19,7 +19,6 @@
 ---@field sprite FOXStencil.Styles.Sprite.*INTERNAL*?
 ---@field border FOXStencil.Styles.Border.*INTERNAL*?
 ---@field children FOXStencil.Styles.*INTERNAL*[]?
----@field baked boolean?
 local default_styles = {
 	pos = vec(0, 0),
 	size = vec(0, 0),
@@ -104,8 +103,6 @@ end
 
 ---@param layout FOXStencil.Layout
 local function restore_all(layout)
-	if layout.styles.baked then return end
-
 	restore(layout)
 	for i = 1, #layout.children do
 		restore_all(layout.children[i])
@@ -221,8 +218,6 @@ local function new(styles, parent)
 	end
 
 	render(layout)
-
-	styles.baked = true
 
 	return layout
 end
