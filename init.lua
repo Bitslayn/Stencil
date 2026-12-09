@@ -1,9 +1,12 @@
 ---@class FOXStencil
-local lib = {}
+local lib = {
+	theme = require("./library/theme"),
+	layout = require("./library/layout/class"),
+}
 
----@type FOXStencil.Theme
-lib.theme = require("./theme")
-
-lib.layout = require("./layout/class")
+local widgets = listFiles("./library/widgets", true)
+for i = 1, #widgets do
+	require(widgets[i])(lib)
+end
 
 return lib
