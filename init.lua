@@ -4,9 +4,12 @@ local lib = {
 	layout = require("./library/layout/class"),
 }
 
-local widgets = listFiles("./library/widgets", true)
-for i = 1, #widgets do
-	require(widgets[i])(lib)
-end
+-- The order of these determines priority...
+-- Widgets that should be visible to other widgets should be required first
+
+lib.input = {}
+lib.input.button = { new = require("./library/widgets/input/button")(lib) }
+
+lib.container = {}
 
 return lib
