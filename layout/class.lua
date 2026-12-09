@@ -104,6 +104,8 @@ end
 
 ---@param layout FOXStencil.Layout
 local function restore_all(layout)
+	if layout.styles.baked then return end
+
 	restore(layout)
 	for i = 1, #layout.children do
 		restore_all(layout.children[i])
@@ -112,8 +114,6 @@ end
 
 ---@param layout FOXStencil.Layout
 local function draw(layout)
-	if layout.styles.baked then return end
-
 	-- Recurse
 
 	local len = #layout.children
@@ -123,13 +123,9 @@ local function draw(layout)
 
 	-- Draw elements
 
-	layout.part:pos(-layout.styles.pos:augmented())
-	layout.layers.label:draw()
-	layout.layers.sprite:draw()
-	layout.layers.border:draw()
-
-	if not layout.styles.sizing then
-		layout.styles.baked = true
+	layout.root:pos(-layout.styles.pos:augmented())
+	for i = 1, #layout.layers do
+		layout.layers[i]:draw()
 	end
 end
 
@@ -152,6 +148,34 @@ local label = require("../layers/label")
 local sprite = require("../layers/sprite")
 local border = require("../layers/border")
 
+---@return FOXStencil.Layout
+---@nodiscard
+function class:copy()
+	local styles = {}
+	for key, value in pairs(self.styles) do
+		styles[key] = value
+	end
+
+	local layout = setmetatable({
+		styles = styles,
+		layers = {},
+		children = {},
+		root = self.root:copy("root"),
+	}, {
+		__index = class,
+		__styles = setmetatable(styles, { __index = default_styles }),
+		__deepstyles = {
+			sizing = styles.sizing and setmetatable(styles.sizing, { __index = default_sizing }),
+			label = styles.label and setmetatable(styles.label, { __index = default_label }),
+			sprite = styles.sprite and setmetatable(styles.sprite, { __index = default_sprite }),
+			border = styles.border and setmetatable(styles.border, { __index = default_border }),
+		},
+		__type = "FOXStencil.Layout",
+	})
+
+	return layout
+end
+
 ---Creates a new layout with the given styles
 ---@param styles FOXStencil.Styles
 ---@param parent ModelPart?
@@ -160,7 +184,7 @@ local function new(styles, parent)
 	local root = parent and parent:newPart("root") or models:newPart("root"):remove()
 	local part = root:newPart("part")
 
-	local self = setmetatable({
+	local layout = setmetatable({
 		children = {},
 		root = root,
 		part = part,
@@ -176,29 +200,31 @@ local function new(styles, parent)
 		__type = "FOXStencil.Layout",
 	})
 
-	restore(self)
+	restore(layout)
 
-	self.layers = {
-		label = label(self),
-		sprite = sprite(self),
-		border = border(self),
+	layout.layers = {
+		label(layout),
+		sprite(layout),
+		border(layout),
 	}
 
 	if styles.children then
 		for i = 1, #styles.children do
 			local child = styles.children[i]
 			if type(child) == "FOXStencil.Layout" then
-				self.part:addChild(child.root:copy("root"))
-				self.children[i] = child --[[@as FOXStencil.Layout]]
+				layout.children[i] = child:copy()
+				layout.children[i].root:moveTo(layout.part)
 			else
-				self.children[i] = new(child --[[@as FOXStencil.Styles]], self.part)
+				layout.children[i] = new(child --[[@as FOXStencil.Styles]], layout.part)
 			end
 		end
 	end
 
-	render(self)
+	render(layout)
 
-	return self
+	styles.baked = true
+
+	return layout
 end
 
 return { new = new }
