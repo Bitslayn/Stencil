@@ -1,89 +1,3 @@
----@class FOXStencil.Styles: FOXStencil.Styles.*INTERNAL*
----@field sizing FOXStencil.Styles.Sizing?
----@field label FOXStencil.Styles.Label?
----@field sprite FOXStencil.Styles.Sprite?
----@field border FOXStencil.Styles.Border?
----@field children (FOXStencil.Layout|FOXStencil.Styles)[]?
----@class FOXStencil.Styles.*INTERNAL*
----@field pos Vector2?
----@field size Vector2?
----@field sizing FOXStencil.Styles.Sizing.*INTERNAL*?
----@field color Vector3|Vector4?
----@field align Vector2?
----@field margin Vector4?
----@field padding Vector4?
----@field gap number?
----@field justify number?
----@field vertical boolean?
----@field label FOXStencil.Styles.Label.*INTERNAL*?
----@field sprite FOXStencil.Styles.Sprite.*INTERNAL*?
----@field border FOXStencil.Styles.Border.*INTERNAL*?
----@field children FOXStencil.Styles.*INTERNAL*[]?
-local default_styles = {
-	pos = vec(0, 0),
-	size = vec(0, 0),
-	color = vec(1, 1, 1, 1),
-	align = vec(0, 0),
-	margin = vec(0, 0, 0, 0),
-	padding = vec(0, 0, 0, 0),
-	gap = 0,
-	justify = 0,
-	vertical = false,
-}
-
----@class FOXStencil.Styles.Sizing: FOXStencil.Styles.Sizing.*INTERNAL*
----@class FOXStencil.Styles.Sizing.*INTERNAL*
----@field min Vector2?
----@field max Vector2?
-local default_sizing = {
-	min = vec(0, 0),
-	max = vec(0, 0),
-}
-
----@class FOXStencil.Styles.Label: FOXStencil.Styles.Label.*INTERNAL*
----@class FOXStencil.Styles.Label.*INTERNAL*
----@field text string?
----@field scale number?
----@field shadow boolean?
----@field outline Vector3?
----@field wrap boolean?
-local default_label = {
-	text = "",
-	scale = 1,
-	shadow = false,
-	outline = nil,
-	wrap = true,
-}
-
----@class FOXStencil.Styles.Sprite: FOXStencil.Styles.Sprite.*INTERNAL*
----@class FOXStencil.Styles.Sprite.*INTERNAL*
----@field texture Texture?
----@field uv_pos Vector2?
----@field uv_size Vector2?
----@field grid boolean?
----@field extend Vector4?
----@field slice Vector4?
-local default_sprite = {
-	texture = nil,
-	uv_pos = vec(0, 0),
-	uv_size = vec(0, 0),
-	grid = false,
-	extend = vec(0, 0, 0, 0),
-	slice = vec(0, 0, 0, 0),
-}
-
----@class FOXStencil.Styles.Border: FOXStencil.Styles.Border.*INTERNAL*
----@class FOXStencil.Styles.Border.*INTERNAL*
----@field weight Vector4?
----@field extend Vector4?
-local default_border = {
-	extend = vec(0, 0, 0, 0),
-	weight = vec(0, 0, 0, 0),
-}
-
----@class FOXStencil.Layers
----@field draw function
-
 ---@class FOXStencil.Layout
 ---@field styles FOXStencil.Styles.*INTERNAL*
 ---@field children FOXStencil.Layout[]
@@ -140,37 +54,14 @@ local function render(layout)
 	draw(layout)
 end
 
+---@class FOXStencil.Layers
+---@field draw function
+
 local label = require("./layers/label")
 local sprite = require("./layers/sprite")
 local border = require("./layers/border")
 
----@return FOXStencil.Layout
----@nodiscard
-function class:copy()
-	local styles = {}
-	for key, value in pairs(self.styles) do
-		styles[key] = value
-	end
-
-	local layout = setmetatable({
-		styles = styles,
-		layers = {},
-		children = {},
-		root = self.root:copy("root"),
-	}, {
-		__index = class,
-		__styles = setmetatable(styles, { __index = default_styles }),
-		__deepstyles = {
-			sizing = styles.sizing and setmetatable(styles.sizing, { __index = default_sizing }),
-			label = styles.label and setmetatable(styles.label, { __index = default_label }),
-			sprite = styles.sprite and setmetatable(styles.sprite, { __index = default_sprite }),
-			border = styles.border and setmetatable(styles.border, { __index = default_border }),
-		},
-		__type = "FOXStencil.Layout",
-	})
-
-	return layout
-end
+local defaults = require("./defaults")
 
 ---Creates a new layout with the given styles
 ---@param styles FOXStencil.Styles
@@ -186,12 +77,12 @@ local function new(styles, parent)
 		part = part,
 	}, {
 		__index = class,
-		__styles = setmetatable(styles, { __index = default_styles }),
+		__styles = setmetatable(styles, { __index = defaults.styles }),
 		__deepstyles = {
-			sizing = styles.sizing and setmetatable(styles.sizing, { __index = default_sizing }),
-			label = styles.label and setmetatable(styles.label, { __index = default_label }),
-			sprite = styles.sprite and setmetatable(styles.sprite, { __index = default_sprite }),
-			border = styles.border and setmetatable(styles.border, { __index = default_border }),
+			sizing = styles.sizing and setmetatable(styles.sizing, { __index = defaults.sizing }),
+			label = styles.label and setmetatable(styles.label, { __index = defaults.label }),
+			sprite = styles.sprite and setmetatable(styles.sprite, { __index = defaults.sprite }),
+			border = styles.border and setmetatable(styles.border, { __index = defaults.border }),
 		},
 		__type = "FOXStencil.Layout",
 	})
@@ -217,6 +108,34 @@ local function new(styles, parent)
 	end
 
 	render(layout)
+
+	return layout
+end
+
+---@return FOXStencil.Layout
+---@nodiscard
+function class:copy()
+	local styles = {}
+	for key, value in pairs(self.styles) do
+		styles[key] = value
+	end
+
+	local layout = setmetatable({
+		styles = styles,
+		layers = {},
+		children = {},
+		root = self.root:copy("root"),
+	}, {
+		__index = class,
+		__styles = setmetatable(styles, { __index = defaults.styles }),
+		__deepstyles = {
+			sizing = styles.sizing and setmetatable(styles.sizing, { __index = defaults.sizing }),
+			label = styles.label and setmetatable(styles.label, { __index = defaults.label }),
+			sprite = styles.sprite and setmetatable(styles.sprite, { __index = defaults.sprite }),
+			border = styles.border and setmetatable(styles.border, { __index = defaults.border }),
+		},
+		__type = "FOXStencil.Layout",
+	})
 
 	return layout
 end
