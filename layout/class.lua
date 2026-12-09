@@ -31,7 +31,6 @@ local default_styles = {
 	vertical = false,
 }
 
-
 ---@class FOXStencil.Styles.Sizing: FOXStencil.Styles.Sizing.*INTERNAL*
 ---@class FOXStencil.Styles.Sizing.*INTERNAL*
 ---@field min Vector2?
@@ -141,9 +140,9 @@ local function render(layout)
 	draw(layout)
 end
 
-local label = require("../layers/label")
-local sprite = require("../layers/sprite")
-local border = require("../layers/border")
+local label = require("./layers/label")
+local sprite = require("./layers/sprite")
+local border = require("./layers/border")
 
 ---@return FOXStencil.Layout
 ---@nodiscard
