@@ -11,9 +11,10 @@ GzZsAIcTyFhcwQUAmJVDEzzGSxcAAAAASUVORK5CYII=]]
 theme.texture = textures:read("stencil.ui", ui:gsub("%s", ""))
 
 theme.colors = {
-	main = vectors.hexToRGB("#4C4C4C"),
+	accent = vectors.hexToRGB(avatar:getColor() or "figura_blue"),
+
+	body = vectors.hexToRGB("#4C4C4C"),
 	text = vectors.hexToRGB("#FFFFFF"),
-	hint = vectors.hexToRGB("#AAAAAA"),
 
 	red = vectors.hexToRGB("red"),
 	orange = vectors.hexToRGB("gold"),

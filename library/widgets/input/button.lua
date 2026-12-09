@@ -26,7 +26,7 @@ return function(lib)
 			},
 		})
 
-		local color = styles.color or lib.theme.colors.main
+		local color = styles.color or lib.theme.colors.body
 
 		local button = lib.layout.new({
 			color = color,
