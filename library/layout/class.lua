@@ -4,6 +4,7 @@
 ---@field root ModelPart
 ---@field part ModelPart
 ---@field layers table<string, FOXStencil.Layers>
+---@field baked boolean
 local class = {}
 
 ---@param layout FOXStencil.Layout
@@ -17,6 +18,7 @@ end
 ---@param layout FOXStencil.Layout
 local function restore_all(layout)
 	restore(layout)
+	if layout.baked then return end
 	for i = 1, #layout.children do
 		restore_all(layout.children[i])
 	end
@@ -33,6 +35,7 @@ end
 ---@param layout FOXStencil.Layout
 local function draw_all(layout)
 	draw(layout)
+	if layout.baked then return end
 	for i = 1, #layout.children do
 		draw_all(layout.children[i])
 	end
@@ -106,6 +109,8 @@ local function new(styles, parent)
 
 	render(layout)
 
+	layout.baked = true
+
 	return layout
 end
 
@@ -120,8 +125,9 @@ function class:copy()
 	local layout = setmetatable({
 		styles = styles,
 		layers = {},
-		children = {},
+		children = self.children,
 		root = self.root:copy("root"),
+		baked = true,
 	}, {
 		__index = class,
 		__styles = setmetatable(styles, { __index = defaults.styles }),

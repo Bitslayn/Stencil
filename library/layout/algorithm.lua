@@ -24,6 +24,7 @@ end
 ---@param layout FOXStencil.Layout
 ---@param axis integer
 function lib.size(layout, axis)
+	if layout.baked then return end
 	local styles = layout.styles
 	local a, b = rotate(styles)
 	local p = pad(styles)
@@ -75,6 +76,7 @@ end
 ---@param layout FOXStencil.Layout
 ---@param axis integer
 function lib.grow(layout, axis)
+	if layout.baked then return end
 	local styles = layout.styles
 	local a, b = rotate(styles)
 	local p = pad(styles)
@@ -157,6 +159,7 @@ end
 ---Recursively calculates position of all children
 ---@param layout FOXStencil.Layout
 function lib.position(layout)
+	if layout.baked then return end
 	local styles = layout.styles
 	local a, b = rotate(styles)
 	local p = pad(styles)
