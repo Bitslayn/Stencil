@@ -2,6 +2,8 @@
 local lib = {
 	theme = require("./library/theme"),
 	layout = { new = require("./library/layout/class") },
+	screen = { new = require("./library/screen") },
+	element = { new = require("./library/element") },
 }
 
 -- The order of these determines priority...
