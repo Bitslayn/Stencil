@@ -140,4 +140,4 @@ function class:copy()
 	return layout
 end
 
-return { new = new }
+return new

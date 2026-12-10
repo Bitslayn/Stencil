@@ -1,7 +1,7 @@
 ---@class FOXStencil
 local lib = {
 	theme = require("./library/theme"),
-	layout = require("./library/layout/class"),
+	layout = { new = require("./library/layout/class") },
 }
 
 -- The order of these determines priority...
