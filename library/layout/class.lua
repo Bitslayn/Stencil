@@ -109,8 +109,6 @@ local function new(styles, parent)
 
 	render(layout)
 
-	layout.baked = true
-
 	return layout
 end
 
