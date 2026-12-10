@@ -4,9 +4,9 @@ return function(lib)
 	---@field title string?
 	---@field children (FOXStencil.Layout|FOXStencil.Styles)[]?
 
-	local minimize_button = lib.input.button.new({ label = "-", color = lib.theme.colors.blue })
-	local maximize_button = lib.input.button.new({ label = "[]", color = lib.theme.colors.blue })
-	local close_button = lib.input.button.new({ label = "x", color = lib.theme.colors.red })
+	local minimize_button = lib.widgets.button.new({ label = "-", color = lib.theme.colors.blue })
+	local maximize_button = lib.widgets.button.new({ label = "[]", color = lib.theme.colors.blue })
+	local close_button = lib.widgets.button.new({ label = "x", color = lib.theme.colors.red })
 
 	---@param styles FOXStencil.Window.Styles
 	return function(styles)
