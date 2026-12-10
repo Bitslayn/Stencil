@@ -24,18 +24,17 @@ end
 
 ---@param layout FOXStencil.Layout
 local function draw(layout)
-	-- Recurse
-
-	local len = #layout.children
-	for i = 1, len do
-		draw(layout.children[i])
-	end
-
-	-- Draw elements
-
 	layout.root:pos(-layout.styles.pos:augmented())
 	for i = 1, #layout.layers do
 		layout.layers[i]:draw()
+	end
+end
+
+---@param layout FOXStencil.Layout
+local function draw_all(layout)
+	draw(layout)
+	for i = 1, #layout.children do
+		draw_all(layout.children[i])
 	end
 end
 
@@ -51,7 +50,7 @@ local function render(layout)
 	algorithm.grow(layout, 2)
 	algorithm.position(layout)
 
-	draw(layout)
+	draw_all(layout)
 end
 
 ---@class FOXStencil.Layers
@@ -86,8 +85,6 @@ local function new(styles, parent)
 		},
 		__type = "FOXStencil.Layout",
 	})
-
-	restore(layout)
 
 	layout.layers = {
 		label(layout),
