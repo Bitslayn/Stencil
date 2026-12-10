@@ -129,12 +129,7 @@ function class:copy()
 	}, {
 		__index = class,
 		__styles = setmetatable(styles, { __index = defaults.styles }),
-		__deepstyles = {
-			sizing = styles.sizing and setmetatable(styles.sizing, { __index = defaults.sizing }),
-			label = styles.label and setmetatable(styles.label, { __index = defaults.label }),
-			sprite = styles.sprite and setmetatable(styles.sprite, { __index = defaults.sprite }),
-			border = styles.border and setmetatable(styles.border, { __index = defaults.border }),
-		},
+		__deepstyles = {},
 		__type = "FOXStencil.Layout",
 	})
 
