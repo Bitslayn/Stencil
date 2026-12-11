@@ -9,6 +9,8 @@ Layouts are immutable STOP THINKING ABOUT IT
 
 ---@class FOXStencil.Element: FOXStencil.Layout
 ---@field layout FOXStencil.Layout?
+---@field events table
+---@field state table
 local class = {}
 
 ---@return FOXStencil.Element
@@ -20,6 +22,8 @@ local function new()
 		root = root,
 		part = part,
 		layers = {},
+		events = {},
+		state = {},
 		baked = true,
 	}, {
 		__index = class,
@@ -59,6 +63,8 @@ function class:copy()
 		children = self.children,
 		root = root,
 		part = part,
+		events = self.events,
+		state = {},
 		baked = true,
 	}, {
 		__index = class,
