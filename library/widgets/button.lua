@@ -5,6 +5,24 @@ return function(lib)
 	---@field icon Texture?
 	---@field color Vector3|Vector4?
 
+	---@param styles FOXStencil.Button.Styles
+	---@param children FOXStencil.Layout[]
+	---@param hover boolean
+	---@param press boolean
+	local function build_layout(styles, children, hover, press)
+		local color = styles.color or lib.theme.colors.body
+
+		return lib.layout.new({
+			size = vec(12, 9),
+			color = math.lerp(color, vec(1, 1, 1), hover and 0.25 or 0) --[[@as Vector3]],
+			sprite = press and lib.theme.slices.normal or lib.theme.slices.raised,
+			padding = vec(3, 3, 3, 3),
+			gap = 3,
+			align = vec(0.5, 0.5),
+			children = children,
+		})
+	end
+
 	---Creates a new button element. Buttons can be colored, and have a label and icon.
 	---@param styles FOXStencil.Button.Styles
 	return function(styles)
@@ -22,59 +40,12 @@ return function(lib)
 			},
 		})
 
-		local color = styles.color or lib.theme.colors.body
+		local children = { button_label, button_icon }
 
-		local button = lib.layout.new({
-			size = vec(12, 9),
-			color = color,
-			sprite = lib.theme.slices.raised,
-			padding = vec(3, 3, 3, 3),
-			gap = 3,
-			align = vec(0.5, 0.5),
-			children = {
-				button_label,
-				button_icon,
-			},
-		})
-
-		local button_press = lib.layout.new({
-			size = vec(12, 9),
-			color = color,
-			sprite = lib.theme.slices.normal,
-			padding = vec(3, 3, 3, 3),
-			gap = 3,
-			align = vec(0.5, 0.5),
-			children = {
-				button_label,
-				button_icon,
-			},
-		})
-
-		local button_hover = lib.layout.new({
-			size = vec(12, 9),
-			color = math.lerp(color, vec(1, 1, 1), 0.25) --[[@as Vector3]],
-			sprite = lib.theme.slices.raised,
-			padding = vec(3, 3, 3, 3),
-			gap = 3,
-			align = vec(0.5, 0.5),
-			children = {
-				button_label,
-				button_icon,
-			},
-		})
-
-		local button_hover_press = lib.layout.new({
-			size = vec(12, 9),
-			color = math.lerp(color, vec(1, 1, 1), 0.25) --[[@as Vector3]],
-			sprite = lib.theme.slices.normal,
-			padding = vec(3, 3, 3, 3),
-			gap = 3,
-			align = vec(0.5, 0.5),
-			children = {
-				button_label,
-				button_icon,
-			},
-		})
+		local button = build_layout(styles, children, false, false)
+		local button_press = build_layout(styles, children, false, true)
+		local button_hover = build_layout(styles, children, true, false)
+		local button_hover_press = build_layout(styles, children, true, true)
 
 		local element = lib.element.new()
 		element:setLayout(button)
@@ -83,7 +54,7 @@ return function(lib)
 			[0] = button,
 			[1] = button_press,
 			[2] = button_hover,
-			[3] = button_hover_press
+			[3] = button_hover_press,
 		}
 
 		function element.events.interact(self, state)
