@@ -45,20 +45,8 @@ return function(lib)
 			gap = 3,
 			align = vec(0.5, 0.5),
 			children = {
-				{
-					pos = vec(0, 2),
-					label = {
-						text = styles.label,
-					},
-				},
-				styles.icon and {
-					pos = vec(0, 2),
-					size = vec(8, 8),
-					sprite = {
-						texture = styles.icon,
-						uv_size = styles.icon:getDimensions(),
-					},
-				},
+				button_label,
+				button_icon,
 			},
 		})
 
@@ -83,40 +71,24 @@ return function(lib)
 			gap = 3,
 			align = vec(0.5, 0.5),
 			children = {
-				{
-					pos = vec(0, 2),
-					label = {
-						text = styles.label,
-					},
-				},
-				styles.icon and {
-					pos = vec(0, 2),
-					size = vec(8, 8),
-					sprite = {
-						texture = styles.icon,
-						uv_size = styles.icon:getDimensions(),
-					},
-				},
+				button_label,
+				button_icon,
 			},
 		})
 
 		local element = lib.element.new()
 		element:setLayout(button)
 
+		local layouts = {
+			[0] = button,
+			[1] = button_press,
+			[2] = button_hover,
+			[3] = button_hover_press
+		}
+
 		function element.events.interact(self, state)
-			if state.hover then
-				if state.press then
-					self:setLayout(button_hover_press)
-				else
-					self:setLayout(button_hover)
-				end
-			else
-				if state.press then
-					self:setLayout(button_press)
-				else
-					self:setLayout(button)
-				end
-			end
+			local id = (state.press and 1 or 0) + (state.hover and 2 or 0)
+			self:setLayout(layouts[id])
 		end
 
 		return element
