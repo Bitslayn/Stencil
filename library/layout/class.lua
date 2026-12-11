@@ -98,7 +98,7 @@ local function new(styles, parent)
 	if styles.children then
 		for i = 1, #styles.children do
 			local child = styles.children[i]
-			if type(child) == "FOXStencil.Layout" then
+			if type(child) == "FOXStencil.Layout" or type(child) == "FOXStencil.Element" then
 				layout.children[i] = child:copy()
 				layout.children[i].root:moveTo(layout.part)
 			else
