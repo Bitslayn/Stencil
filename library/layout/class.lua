@@ -102,7 +102,7 @@ local function new(styles, parent)
 				error("children table contains holes", 2)
 			end
 			if type(child) == "FOXStencil.Layout" or type(child) == "FOXStencil.Element" then
-				layout.children[i] = child:copy()
+				layout.children[i] = child.styles.sizing == nil and child:copy() or child
 				layout.children[i].root:moveTo(layout.part)
 			else
 				layout.children[i] = new(child --[[@as FOXStencil.Styles]], layout.part)
