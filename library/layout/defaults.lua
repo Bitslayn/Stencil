@@ -40,7 +40,7 @@ defaults.styles = {
 ---@field max Vector2?
 defaults.sizing = {
 	min = vec(0, 0),
-	max = vec(0, 0),
+	max = vec(math.huge, math.huge),
 }
 
 ---@class FOXStencil.Styles.Label: FOXStencil.Styles.Label.*INTERNAL*
