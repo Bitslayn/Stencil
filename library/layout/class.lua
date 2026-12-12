@@ -98,6 +98,9 @@ local function new(styles, parent)
 	if styles.children then
 		for i = 1, #styles.children do
 			local child = styles.children[i]
+			if child == nil then
+				error("children table contains holes", 2)
+			end
 			if type(child) == "FOXStencil.Layout" or type(child) == "FOXStencil.Element" then
 				layout.children[i] = child:copy()
 				layout.children[i].root:moveTo(layout.part)
