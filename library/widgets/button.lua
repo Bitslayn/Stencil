@@ -27,6 +27,7 @@ return function(lib)
 
 	---Creates a new button element. Buttons can be colored, and have a label and icon.
 	---@param styles FOXStencil.Button.Styles
+	---@return FOXStencil.Button.Element
 	return function(styles)
 		-- A button's label and icon do not change! These can be built once and reused!
 
@@ -50,6 +51,7 @@ return function(lib)
 
 		-- An element is created for the button that controls its appearance based on user input!
 
+		---@class FOXStencil.Button.Element: FOXStencil.Element
 		local element = lib.element.new()
 		element:setLayout(button)
 
@@ -60,11 +62,19 @@ return function(lib)
 			[3] = button_hover_press,
 		}
 
-		function element.events.interact(self, state)
+		function element.events.interact(elem, state)
 			local id = (state.press and 1 or 0) + (state.hover and 2 or 0)
-			self:setLayout(layouts[id])
+			elem:setLayout(layouts[id])
 		end
 
-		return element
+		function element:setOnPress(func)
+			self.funcs.onPress = func
+		end
+
+		function element.events.click(elem)
+			elem.funcs.onPress(elem)
+		end
+
+		return element --[[@as FOXStencil.Button.Element]] -- TODO Make metatables shared and accessible
 	end
 end

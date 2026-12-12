@@ -63,6 +63,11 @@ function class:press(state)
 	elseif last_pressed then
 		last_pressed.state.press = false
 		last_pressed.events.interact(last_pressed, last_pressed.state)
+
+		if last_pressed == last_hovered then
+			last_pressed.events.click(last_pressed)
+		end
+		last_pressed = nil
 	end
 end
 
