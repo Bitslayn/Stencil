@@ -1,7 +1,7 @@
 ---@class FOXStencil.LayoutAlgorithm
 local lib = {}
 
----@param styles FOXStencil.Styles.*INTERNAL*
+---@param styles FOXStencil.Styles
 ---@return integer, integer
 local function rotate(styles)
 	local dir = styles.vertical and 2 or 1
@@ -11,7 +11,7 @@ local function rotate(styles)
 	return a, b
 end
 
----@param styles FOXStencil.Styles.*INTERNAL*
+---@param styles FOXStencil.Styles
 ---@return [([number, number]), [number, number]]
 local function pad(styles)
 	return {
@@ -83,7 +83,7 @@ function lib.grow(layout, axis)
 
 	-- Find flexible
 
-	---@type FOXStencil.Styles.*INTERNAL*[]
+	---@type FOXStencil.Styles[]
 	local flexible = {}
 
 	for i = 1, #layout.children do

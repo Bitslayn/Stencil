@@ -1,5 +1,5 @@
 ---@class FOXStencil.Layout
----@field styles FOXStencil.Styles.*INTERNAL*
+---@field styles FOXStencil.Styles
 ---@field children FOXStencil.Layout[]
 ---@field root ModelPart
 ---@field part ModelPart

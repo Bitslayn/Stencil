@@ -13,7 +13,7 @@ function obj:draw()
 
 	if not visible then return end
 
-	---@cast label FOXStencil.Styles.Label.*INTERNAL*
+	---@cast label FOXStencil.Styles.Label
 
 	self.text:text(label.text)
 		:scale(label.scale)

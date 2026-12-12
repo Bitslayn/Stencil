@@ -1,15 +1,9 @@
 local defaults = {}
 
----@class FOXStencil.Styles: FOXStencil.Styles.*INTERNAL*
----@field sizing FOXStencil.Styles.Sizing?
----@field label FOXStencil.Styles.Label?
----@field sprite FOXStencil.Styles.Sprite?
----@field border FOXStencil.Styles.Border?
----@field children (FOXStencil.Layout|FOXStencil.Styles)[]?
----@class FOXStencil.Styles.*INTERNAL*
+---@class FOXStencil.Styles
 ---@field pos Vector2?
 ---@field size Vector2?
----@field sizing FOXStencil.Styles.Sizing.*INTERNAL*?
+---@field sizing FOXStencil.Styles.Sizing?
 ---@field color Vector3|Vector4?
 ---@field align Vector2?
 ---@field margin Vector4?
@@ -17,10 +11,10 @@ local defaults = {}
 ---@field gap number?
 ---@field justify number?
 ---@field vertical boolean?
----@field label FOXStencil.Styles.Label.*INTERNAL*?
----@field sprite FOXStencil.Styles.Sprite.*INTERNAL*?
----@field border FOXStencil.Styles.Border.*INTERNAL*?
----@field children FOXStencil.Styles.*INTERNAL*[]?
+---@field label FOXStencil.Styles.Label?
+---@field sprite FOXStencil.Styles.Sprite?
+---@field border FOXStencil.Styles.Border?
+---@field children FOXStencil.Styles[]?
 defaults.styles = {
 	pos = vec(0, 0),
 	size = vec(0, 0),
@@ -34,8 +28,7 @@ defaults.styles = {
 	vertical = false,
 }
 
----@class FOXStencil.Styles.Sizing: FOXStencil.Styles.Sizing.*INTERNAL*
----@class FOXStencil.Styles.Sizing.*INTERNAL*
+---@class FOXStencil.Styles.Sizing
 ---@field min Vector2?
 ---@field max Vector2?
 defaults.sizing = {
@@ -43,8 +36,7 @@ defaults.sizing = {
 	max = vec(math.huge, math.huge),
 }
 
----@class FOXStencil.Styles.Label: FOXStencil.Styles.Label.*INTERNAL*
----@class FOXStencil.Styles.Label.*INTERNAL*
+---@class FOXStencil.Styles.Label
 ---@field text string?
 ---@field scale number?
 ---@field shadow boolean?
@@ -58,8 +50,7 @@ defaults.label = {
 	wrap = true,
 }
 
----@class FOXStencil.Styles.Sprite: FOXStencil.Styles.Sprite.*INTERNAL*
----@class FOXStencil.Styles.Sprite.*INTERNAL*
+---@class FOXStencil.Styles.Sprite
 ---@field texture Texture?
 ---@field uv_pos Vector2?
 ---@field uv_size Vector2?
@@ -75,8 +66,7 @@ defaults.sprite = {
 	slice = vec(0, 0, 0, 0),
 }
 
----@class FOXStencil.Styles.Border: FOXStencil.Styles.Border.*INTERNAL*
----@class FOXStencil.Styles.Border.*INTERNAL*
+---@class FOXStencil.Styles.Border
 ---@field weight Vector4?
 ---@field extend Vector4?
 defaults.border = {
