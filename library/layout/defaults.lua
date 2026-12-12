@@ -14,7 +14,7 @@ local defaults = {}
 ---@field label FOXStencil.Styles.Label?
 ---@field sprite FOXStencil.Styles.Sprite?
 ---@field border FOXStencil.Styles.Border?
----@field children FOXStencil.Styles[]?
+---@field children (FOXStencil.Styles|FOXStencil.Layout|FOXStencil.Element)[]?
 defaults.styles = {
 	pos = vec(0, 0),
 	size = vec(0, 0),
