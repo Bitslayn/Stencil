@@ -20,6 +20,7 @@ return function(lib)
 			padding = vec(3, 3, 3, 3),
 			gap = 3,
 			align = vec(0.5, 0.5),
+			shift = press and vec(0, 0) or vec(0, -2),
 			children = children,
 		})
 	end

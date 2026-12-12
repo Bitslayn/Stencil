@@ -30,6 +30,7 @@ defaults.styles = {
 	padding = vec(0, 0, 0, 0),
 	gap = 0,
 	justify = 0,
+	shift = vec(0, 0),
 	vertical = false,
 }
 

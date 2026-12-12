@@ -192,6 +192,7 @@ function lib.position(layout)
 		local child = layout.children[i].styles
 		child.pos[a] = child.pos[a] + gap * (i - 1) + (outer * styles.align[a])
 		child.pos[b] = child.pos[b] + ((y - child.size[b]) * styles.align[b])
+		child.pos = child.pos + styles.shift
 	end
 end
 
