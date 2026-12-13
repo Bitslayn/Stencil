@@ -4,14 +4,22 @@ return function(lib)
 	---@field label string?
 	---@field icon Texture?
 	---@field color Vector3|Vector4?
+	---@field variant "normal"|"transparent"?
 
-	-- A single layout builder is used to build the layout for when a button is hovered, pressed down, or both!
+	-- The layout builders are used to build the layout for when a button is hovered, pressed down, or both!
+	-- The variant offers some deeper customization on the appearance.
+
+	local variants = setmetatable({}, {
+		__index = function(_, k)
+			error("Unknown variant '" .. k .. "'", 3)
+		end
+	})
 
 	---@param styles FOXStencil.Button.Styles
 	---@param children FOXStencil.Layout[]
 	---@param hover boolean
 	---@param press boolean
-	local function build_layout(styles, children, hover, press)
+	function variants.normal(styles, children, hover, press)
 		local color = styles.color or lib.theme.colors.body
 		return lib.layout.new({
 			size = vec(12, 9),
@@ -21,6 +29,26 @@ return function(lib)
 			gap = 3,
 			align = vec(0.5, 0.5),
 			shift = press and vec(0, 0) or vec(0, -2),
+			children = children,
+		})
+	end
+
+	---@param styles FOXStencil.Button.Styles
+	---@param children FOXStencil.Layout[]
+	---@param hover boolean
+	---@param press boolean
+	function variants.transparent(styles, children, hover, press)
+		local color = styles.color or lib.theme.colors.text
+		return lib.layout.new({
+			size = vec(15, 15),
+			color = color,
+			border = hover and {
+				weight = vec(1, 1, 1, 1),
+				extend = vec(-1, -1, -1, -1),
+			} or nil,
+			gap = 3,
+			align = vec(0.5, 0.5),
+			shift = press and vec(0, 1) or vec(0, 0),
 			children = children,
 		})
 	end
@@ -44,10 +72,11 @@ return function(lib)
 
 		-- The button's appearances get pre-built!
 
-		local button = build_layout(styles, children, false, false)
-		local button_press = build_layout(styles, children, false, true)
-		local button_hover = build_layout(styles, children, true, false)
-		local button_hover_press = build_layout(styles, children, true, true)
+		local variant = variants[string.lower(styles.variant or "normal")] --[[@as function]]
+		local button = variant(styles, children, false, false)
+		local button_press = variant(styles, children, false, true)
+		local button_hover = variant(styles, children, true, false)
+		local button_hover_press = variant(styles, children, true, true)
 
 		-- An element is created for the button that controls its appearance based on user input!
 
