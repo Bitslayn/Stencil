@@ -92,7 +92,8 @@ function lib.grow(layout, axis)
 			if axis == a then
 				table.insert(flexible, child)
 			else
-				child.size[axis] = styles.size[axis] - p[axis][1] - p[axis][2]
+				local size = styles.size[b] - p[b][1] - p[b][2]
+				child.size[b] = math.clamp(size, child.sizing.min[b], child.sizing.max[b])
 			end
 		end
 	end
