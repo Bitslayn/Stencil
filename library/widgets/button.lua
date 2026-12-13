@@ -15,7 +15,7 @@ return function(lib)
 		local color = styles.color or lib.theme.colors.body
 		return lib.layout.new({
 			size = vec(12, 9),
-			color = math.lerp(color, vec(1, 1, 1), hover and 0.25 or 0) --[[@as Vector3]],
+			color = math.lerp(color, 1, hover and 0.25 or 0) --[[@as Vector3]],
 			sprite = press and lib.theme.slices.normal or lib.theme.slices.raised,
 			padding = vec(3, 3, 3, 3),
 			gap = 3,
