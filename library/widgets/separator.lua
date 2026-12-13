@@ -8,7 +8,6 @@ return function(lib)
 	return function(styles)
 		---@type FOXStencil.Styles
 		local gutter = {
-			size = vec(5, 1), -- TODO Fix
 			sizing = { min = vec(5, 1), max = vec(math.huge, 1) },
 			color = lib.theme.colors.text,
 			sprite = {

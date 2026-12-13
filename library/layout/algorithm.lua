@@ -33,6 +33,8 @@ function lib.size(layout, axis)
 	styles.size = styles.size:copy()
 	if styles.sizing then
 		styles.sizing.min = styles.sizing.min:copy()
+		styles.size[1] = math.clamp(styles.size[1], styles.sizing.min[1], styles.sizing.max[1])
+		styles.size[2] = math.clamp(styles.size[2], styles.sizing.min[2], styles.sizing.max[2])
 	end
 
 	-- Fit children
