@@ -38,6 +38,9 @@ function obj:draw()
 	end
 end
 
+---@type FOXStencil.Theme
+local theme = require("../../theme")
+
 ---Creates an empty outline that can be stylized later
 ---@param layout FOXStencil.Layout
 ---@return FOXStencil.Layers.Border
@@ -50,7 +53,7 @@ return function(layout)
 
 	for i = 1, 4 do
 		self.line[i] = self.root:newSprite("outline-" .. i)
-			:texture(textures["FOXStencil_blank"], 1, 1)
+			:texture(theme.blank_texture, 1, 1)
 			:renderType("CUTOUT_EMISSIVE_SOLID")
 	end
 

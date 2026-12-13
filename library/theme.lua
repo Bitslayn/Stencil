@@ -10,6 +10,8 @@ GzZsAIcTyFhcwQUAmJVDEzzGSxcAAAAASUVORK5CYII=]]
 
 theme.texture = textures:read("stencil.ui", ui:gsub("%s", ""))
 
+theme.blank_texture = textures:newTexture("stencil.blank", 1, 1):pixel(0, 0, vec(1, 1, 1, 1))
+
 theme.colors = {
 	accent = vectors.hexToRGB(avatar:getColor() or "figura_blue"),
 

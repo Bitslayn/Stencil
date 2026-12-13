@@ -62,6 +62,9 @@ function obj:draw()
 	end
 end
 
+---@type FOXStencil.Theme
+local theme = require("../../theme")
+
 ---Creates an empty slice that can be stylized later
 ---@param layout FOXStencil.Layout
 ---@return FOXStencil.Layers.Slice
@@ -76,7 +79,7 @@ return function(layout)
 		self.cell[y] = {}
 		for x = 1, 3 do
 			self.cell[y][x] = self.root:newSprite("slice-" .. x .. y)
-				:texture(textures["FOXStencil_blank"], 1, 1)
+				:texture(theme.blank_texture, 1, 1)
 				:size(1, 1)
 				:renderType("CUTOUT_EMISSIVE_SOLID")
 		end
