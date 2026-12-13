@@ -17,17 +17,17 @@ return function(lib)
 		}
 
 		local separator = lib.layout.new({
-			sizing = { max = vec(math.huge, 1) },
+			sizing = { min = vec(0, 9), max = vec(math.huge, 9) },
 			align = vec(0, 0.5),
 			gap = 3,
 			children = {
 				gutter,
-				{
+				styles.label and {
 					label = {
 						text = styles.label,
 					},
 				},
-				gutter,
+				styles.label and gutter,
 			},
 		})
 
