@@ -101,7 +101,9 @@ return function(lib)
 		end
 
 		function element.events.click(elem)
-			elem.funcs.onPress(elem)
+			if elem.funcs.onPress then
+				elem.funcs.onPress(elem)
+			end
 		end
 
 		return element --[[@as FOXStencil.Button.Element]] -- TODO Make metatables shared and accessible
