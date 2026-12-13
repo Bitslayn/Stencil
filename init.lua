@@ -12,6 +12,7 @@ local lib = {
 lib.widgets = {}
 lib.widgets.button = { new = require("./library/widgets/button")(lib) }
 lib.widgets.checkbox = { new = require("./library/widgets/checkbox")(lib) }
+lib.widgets.separator = { new = require("./library/widgets/separator")(lib) }
 lib.widgets.window = { new = require("./library/widgets/window")(lib) }
 
 return lib
