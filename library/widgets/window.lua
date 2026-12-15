@@ -5,14 +5,14 @@ return function(lib)
 	---@field icon Texture?
 	---@field children (FOXStencil.Layout|FOXStencil.Styles)[]?
 
-	local minimize_button = lib.widgets.button.new({ label = "⏷", variant = "transparent" })
-	local maximize_button = lib.widgets.button.new({ label = "⏶", variant = "transparent" })
-	local close_button = lib.widgets.button.new({ label = "x", variant = "transparent" })
-	local toolbar_buttons = lib.layout.new({ children = { minimize_button, maximize_button, close_button } })
+	local minimize_button = lib.widgets.button({ label = "⏷", variant = "transparent" })
+	local maximize_button = lib.widgets.button({ label = "⏶", variant = "transparent" })
+	local close_button = lib.widgets.button({ label = "x", variant = "transparent" })
+	local toolbar_buttons = lib.layout({ children = { minimize_button, maximize_button, close_button } })
 
 	---@param styles FOXStencil.Window.Styles
 	return function(styles)
-		local toolbar_gutter_icon = lib.layout.new({
+		local toolbar_gutter_icon = lib.layout({
 			sizing = { min = vec(11, 8), max = toolbar_buttons.styles.size },
 			align = vec(0, 0.5),
 			padding = vec(0, 0, 0, 3),
@@ -27,9 +27,9 @@ return function(lib)
 			},
 		})
 
-		local toolbar_title = lib.layout.new({ label = { text = styles.title or "Window" } })
+		local toolbar_title = lib.layout({ label = { text = styles.title or "Window" } })
 
-		local toolbar = lib.layout.new({
+		local toolbar = lib.layout({
 			sizing = { max = vec(math.huge, math.huge) },
 			sprite = lib.theme.slices.normal,
 			color = lib.theme.colors.body,
@@ -43,7 +43,7 @@ return function(lib)
 			},
 		})
 
-		local container = lib.layout.new({
+		local container = lib.layout({
 			sizing = { max = vec(math.huge, math.huge) },
 			sprite = lib.theme.slices.indent,
 			color = lib.theme.colors.body,
@@ -53,7 +53,7 @@ return function(lib)
 			children = styles.children,
 		})
 
-		local window = lib.layout.new({
+		local window = lib.layout({
 			vertical = true,
 			children = {
 				toolbar,

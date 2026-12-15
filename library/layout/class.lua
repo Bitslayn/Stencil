@@ -6,9 +6,8 @@
 ---@field layers table<string, FOXStencil.Layers>
 ---@field baked boolean
 ---@field temp table
+---@operator call(fun(styles: FOXStencil.Styles)): FOXStencil.Layout
 local class = {}
-class.__index = class
-class.__type = "FOXStencil.Layout"
 
 ---@param layout FOXStencil.Layout
 local function restore(layout)
@@ -72,7 +71,7 @@ local defaults = require("./defaults")
 ---@param styles FOXStencil.Styles
 ---@param parent ModelPart?
 ---@return FOXStencil.Layout
-local function new(styles, parent)
+local function new(_, styles, parent)
 	local root = parent and parent:newPart("root") or models:newPart("root"):remove()
 	local part = root:newPart("part")
 
@@ -89,7 +88,10 @@ local function new(styles, parent)
 				border = styles.border and setmetatable(styles.border, { __index = defaults.border }),
 			},
 		},
-	}, class)
+	}, {
+		__index = class,
+		__type = "FOXStencil.Layout",
+	})
 
 	layout.layers = {
 		label(layout),
@@ -107,7 +109,7 @@ local function new(styles, parent)
 				layout.children[i] = child.styles.sizing == nil and child:copy() or child
 				layout.children[i].root:moveTo(layout.part)
 			else
-				layout.children[i] = new(child --[[@as FOXStencil.Styles]], layout.part)
+				layout.children[i] = new(nil, child --[[@as FOXStencil.Styles]], layout.part)
 			end
 		end
 	end
@@ -135,9 +137,12 @@ function class:copy()
 			__styles = setmetatable(styles, { __index = defaults.styles }),
 			__deepstyles = {},
 		},
-	}, class)
+	}, {
+		__index = class,
+		__type = "FOXStencil.Layout",
+	})
 
 	return layout
 end
 
-return new
+return setmetatable(class, { __call = new })

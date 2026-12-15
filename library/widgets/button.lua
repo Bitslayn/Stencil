@@ -21,7 +21,7 @@ return function(lib)
 	---@param press boolean
 	function variants.normal(styles, children, hover, press)
 		local color = styles.color or lib.theme.colors.body
-		return lib.layout.new({
+		return lib.layout({
 			size = vec(12, 9),
 			color = math.lerp(color, 1, hover and 0.25 or 0) --[[@as Vector3]],
 			sprite = press and lib.theme.slices.normal or lib.theme.slices.raised,
@@ -39,7 +39,7 @@ return function(lib)
 	---@param press boolean
 	function variants.transparent(styles, children, hover, press)
 		local color = styles.color or lib.theme.colors.text
-		return lib.layout.new({
+		return lib.layout({
 			size = vec(15, 15),
 			color = color,
 			border = hover and {
@@ -59,8 +59,8 @@ return function(lib)
 	return function(styles)
 		-- A button's label and icon do not change! These can be built once and reused!
 
-		local button_label = styles.label and lib.layout.new({ label = { text = styles.label } })
-		local button_icon = styles.icon and lib.layout.new({
+		local button_label = styles.label and lib.layout({ label = { text = styles.label } })
+		local button_icon = styles.icon and lib.layout({
 			size = vec(8, 8),
 			sprite = {
 				texture = styles.icon,
@@ -81,7 +81,7 @@ return function(lib)
 		-- An element is created for the button that controls its appearance based on user input!
 
 		---@class FOXStencil.Button.Element: FOXStencil.Element
-		local element = lib.element.new()
+		local element = lib.element()
 		element:setLayout(button)
 
 		local layouts = {

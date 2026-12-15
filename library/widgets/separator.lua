@@ -16,7 +16,7 @@ return function(lib)
 			},
 		}
 
-		local separator = lib.layout.new({
+		local separator = lib.layout({
 			sizing = { min = vec(0, 9), max = vec(math.huge, 9) },
 			align = vec(0, 0.5),
 			gap = 3,

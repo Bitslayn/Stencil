@@ -10,7 +10,7 @@ return function(lib)
 	---@return FOXStencil.Layout
 	local function normal(styles, hover, toggled)
 		local color = styles.color or lib.theme.colors.body
-		return lib.layout.new({
+		return lib.layout({
 			gap = 3,
 			align = vec(0, 0.5),
 			children = {
@@ -45,7 +45,7 @@ return function(lib)
 		local checkbox_hover_check = normal(styles, true, true)
 
 		---@class FOXStencil.Checkbox.Element: FOXStencil.Element
-		local element = lib.element.new()
+		local element = lib.element()
 		element:setLayout(checkbox)
 
 		local layouts = {
