@@ -49,19 +49,20 @@ end
 ---@param self FOXStencil.Element
 ---@param layout FOXStencil.Layout
 function class:setLayout(layout)
+	local element = self
 	layout = layout:copy()
-	self.layout = layout
-	self.styles = self.styles or layout.styles
-	self.children = layout.children
+	element.layout = layout
+	element.styles = element.styles or layout.styles
+	element.children = layout.children
 
-	self.part:remove()
-	self.part = layout.root:copy("part"):moveTo(self.root)
+	element.part:remove()
+	element.part = layout.root:copy("part"):moveTo(element.root)
 
-	getmetatable(self).__styles = layout.styles
+	getmetatable(element).__styles = layout.styles
 end
 
 ---@param self FOXStencil.Element
----@return FOXStencil.Layout
+---@return FOXStencil.Element
 ---@nodiscard
 function class:copy()
 	local root = models:newPart("root"):remove()
@@ -72,7 +73,7 @@ function class:copy()
 		styles[key] = value
 	end
 
-	local layout = setmetatable({
+	local element = setmetatable({
 		styles = styles,
 		layers = {},
 		children = self.children,
@@ -91,7 +92,7 @@ function class:copy()
 		__type = "FOXStencil.Element",
 	}) --[[@as FOXStencil.Element]]
 
-	return layout
+	return element
 end
 
 return setmetatable(class, {
