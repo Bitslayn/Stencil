@@ -5,10 +5,9 @@ return function(lib)
 	---@field icon Texture?
 	---@field children (FOXStencil.Layout|FOXStencil.Styles)[]?
 
-	local minimize_button = lib.widgets.button({ label = "⏷", variant = "invisible" })
-	local maximize_button = lib.widgets.button({ label = "⏶", variant = "invisible" })
+	local minimize_button = lib.widgets.button({ label = "⏷", toggle_label = "⏶", toggle_color = lib.theme.colors.text, variant = "invisible", toggle = true })
 	local close_button = lib.widgets.button({ label = "x", variant = "invisible" })
-	local toolbar_buttons = lib.layout({ children = { minimize_button, maximize_button, close_button } })
+	local toolbar_buttons = lib.layout({ children = { minimize_button, close_button } })
 
 	---@param styles FOXStencil.Window.Styles
 	return function(styles)
