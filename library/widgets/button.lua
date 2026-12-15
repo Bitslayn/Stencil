@@ -106,6 +106,6 @@ return function(lib)
 			end
 		end
 
-		return element --[[@as FOXStencil.Button.Element]] -- TODO Make metatables shared and accessible
+		return element --[[@as FOXStencil.Button.Element]]
 	end
 end
