@@ -4,6 +4,7 @@ return function(lib)
 	---@field label string?
 	---@field icon Texture?
 	---@field color Vector3|Vector4?
+	---@field icon_side "left"|"right"?
 	---@field variant "normal"|"invisible"?
 
 	-- The layout builders are used to build the layout for when a button is hovered, pressed down, or both!
@@ -12,7 +13,7 @@ return function(lib)
 	local variants = setmetatable({}, {
 		__index = function(_, k)
 			error("Unknown variant '" .. k .. "'", 3)
-		end
+		end,
 	})
 
 	---@param styles FOXStencil.Button.Styles
@@ -69,7 +70,9 @@ return function(lib)
 			},
 		})
 
-		local children = { button_label, button_icon }
+		local children = string.lower(styles.icon_side or "right") == "left"
+			and { button_icon, button_label }
+			or { button_label, button_icon }
 
 		-- The button's appearances get pre-built!
 
