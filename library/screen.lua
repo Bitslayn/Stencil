@@ -1,20 +1,11 @@
----@class FOXStencil.Screen
+---@class FOXStencil.Screen: FOXStencil.Screen.Class
 ---@field root ModelPart
 ---@field children FOXStencil.Layout[]
+---@class FOXStencil.Screen.Class
 local class = {}
+---@alias FOXStencil.Screen.Builder FOXStencil.Screen.Class|fun(root: ModelPart): FOXStencil.Screen
 
----@return FOXStencil.Screen
----@nodiscard
-local function new(root)
-	return setmetatable({
-		root = root,
-		children = {},
-	}, {
-		__index = class,
-		__type = "FOXStencil.Screen",
-	})
-end
-
+---@param self FOXStencil.Screen
 ---@param layout FOXStencil.Layout|FOXStencil.Element
 function class:addChild(layout)
 	self.children[#self.children + 1] = layout
@@ -46,6 +37,7 @@ local last_hovered
 ---@type FOXStencil.Element?
 local last_pressed
 
+---@param self FOXStencil.Screen
 function class:press(state)
 	-- A button remains pressed until unpress
 	if state then
@@ -71,6 +63,7 @@ function class:press(state)
 	end
 end
 
+---@param self FOXStencil.Screen
 ---@param pos Vector2
 function class:hover(pos)
 	local hovered = get_hovered(self, pos)
@@ -88,4 +81,20 @@ function class:hover(pos)
 	last_hovered = hovered
 end
 
-return new
+---@return FOXStencil.Screen
+---@nodiscard
+local function new(root)
+	return setmetatable({
+		root = root,
+		children = {},
+	}, {
+		__index = class,
+		__type = "FOXStencil.Screen",
+	}) --[[@as FOXStencil.Screen]]
+end
+
+return setmetatable(class, {
+	__call = function(_, root)
+		return new(root)
+	end
+}) --[[@as FOXStencil.Screen.Builder]]
