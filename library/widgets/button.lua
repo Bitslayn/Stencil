@@ -51,7 +51,7 @@ return function(lib)
 	---@return FOXStencil.Layout
 	---@nodiscard
 	function variants.invisible(styles, children, press, hover, toggle)
-		local color = toggle and lib.theme.colors.accent or styles.color or lib.theme.colors.text
+		local color = toggle and (styles.toggle_color or lib.theme.colors.accent) or styles.color or lib.theme.colors.text
 
 		return lib.layout({
 			size = vec(9, 9),
