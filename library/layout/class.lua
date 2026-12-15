@@ -1,4 +1,4 @@
----@class FOXStencil.Layout
+---@class FOXStencil.Layout: FOXStencil.Layout.Class
 ---@field styles FOXStencil.Styles
 ---@field children FOXStencil.Layout[]
 ---@field root ModelPart
@@ -6,8 +6,9 @@
 ---@field layers table<string, FOXStencil.Layers>
 ---@field baked boolean
 ---@field temp table
----@operator call(fun(styles: FOXStencil.Styles)): FOXStencil.Layout
+---@class FOXStencil.Layout.Class
 local class = {}
+---@alias FOXStencil.Layout.Builder FOXStencil.Layout.Class|fun(styles: FOXStencil.Styles): FOXStencil.Layout
 
 ---@param layout FOXStencil.Layout
 local function restore(layout)
@@ -91,7 +92,7 @@ local function new(_, styles, parent)
 	}, {
 		__index = class,
 		__type = "FOXStencil.Layout",
-	})
+	}) --[[@as FOXStencil.Layout]]
 
 	layout.layers = {
 		label(layout),
@@ -119,6 +120,7 @@ local function new(_, styles, parent)
 	return layout
 end
 
+---@param self FOXStencil.Layout
 ---@return FOXStencil.Layout
 ---@nodiscard
 function class:copy()
@@ -140,9 +142,9 @@ function class:copy()
 	}, {
 		__index = class,
 		__type = "FOXStencil.Layout",
-	})
+	}) --[[@as FOXStencil.Layout]]
 
 	return layout
 end
 
-return setmetatable(class, { __call = new })
+return setmetatable(class, { __call = new }) --[[@as FOXStencil.Layout.Builder]]
