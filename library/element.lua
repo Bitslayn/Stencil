@@ -21,7 +21,7 @@ All other layouts behave like normal. They cannot be copied as that just complic
 ---@field state table
 ---@class FOXStencil.Element.Class
 local class = {}
----@alias FOXStencil.Element.Builder FOXStencil.Element.Class|fun(root: ModelPart): FOXStencil.Element
+---@alias FOXStencil.Element.Builder FOXStencil.Element.Class|fun(root: ModelPart?): FOXStencil.Element
 
 ---@return FOXStencil.Element
 ---@nodiscard
