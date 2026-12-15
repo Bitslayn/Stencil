@@ -98,5 +98,5 @@ end
 return setmetatable(class, {
 	__call = function(_)
 		return new()
-	end
+	end,
 }) --[[@as FOXStencil.Element.Builder]]
