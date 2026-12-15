@@ -5,10 +5,10 @@ return function(lib)
 	---@param styles FOXStencil.Example.Styles
 	---@return FOXStencil.Example.Element
 	return function(styles)
-		local example = lib.layout.new({})
+		local example = lib.layout({})
 
 		---@class FOXStencil.Example.Element: FOXStencil.Element
-		local element = lib.element.new()
+		local element = lib.element()
 		element:setLayout(example)
 
 		function element.events.interact(elem, state) end
