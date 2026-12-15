@@ -1,4 +1,4 @@
----@class FOXStencil.Layers.Label: FOXStencil.Layers
+---@class FOXStencil.Layers.Label
 ---@field layout FOXStencil.Layout
 ---@field text TextTask
 local obj = {}

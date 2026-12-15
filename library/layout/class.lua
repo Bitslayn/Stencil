@@ -3,7 +3,7 @@
 ---@field children FOXStencil.Layout[]
 ---@field root ModelPart
 ---@field part ModelPart
----@field layers table<string, FOXStencil.Layers>
+---@field layers FOXStencil.Layers.Any[]
 ---@field baked boolean
 ---@field temp table
 ---@class FOXStencil.Layout.Class
@@ -59,8 +59,7 @@ local function render(layout)
 	draw_all(layout)
 end
 
----@class FOXStencil.Layers
----@field draw function
+---@alias FOXStencil.Layers.Any FOXStencil.Layers.Border|FOXStencil.Layers.Label|FOXStencil.Layers.Sprite
 
 local label = require("./layers/label")
 local sprite = require("./layers/sprite")

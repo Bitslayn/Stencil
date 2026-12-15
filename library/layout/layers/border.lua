@@ -1,4 +1,4 @@
----@class FOXStencil.Layers.Border: FOXStencil.Layers
+---@class FOXStencil.Layers.Border
 ---@field layout FOXStencil.Layout
 ---@field root ModelPart
 ---@field line SpriteTask[]
