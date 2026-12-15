@@ -72,7 +72,7 @@ local defaults = require("./defaults")
 ---@param styles FOXStencil.Styles
 ---@param parent ModelPart?
 ---@return FOXStencil.Layout
-local function new(_, styles, parent)
+local function new(styles, parent)
 	local root = parent and parent:newPart("root") or models:newPart("root"):remove()
 	local part = root:newPart("part")
 
@@ -110,7 +110,7 @@ local function new(_, styles, parent)
 				layout.children[i] = child.styles.sizing == nil and child:copy() or child
 				layout.children[i].root:moveTo(layout.part)
 			else
-				layout.children[i] = new(nil, child --[[@as FOXStencil.Styles]], layout.part)
+				layout.children[i] = new(child --[[@as FOXStencil.Styles]], layout.part)
 			end
 		end
 	end
@@ -147,4 +147,8 @@ function class:copy()
 	return layout
 end
 
-return setmetatable(class, { __call = new }) --[[@as FOXStencil.Layout.Builder]]
+return setmetatable(class, {
+	__call = function(_, styles)
+		return new(styles)
+	end
+}) --[[@as FOXStencil.Layout.Builder]]
