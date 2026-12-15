@@ -14,12 +14,14 @@ Flexible:
 All other layouts behave like normal. They cannot be copied as that just complicates things. This also means that layouts are mutable.
 ]]
 
----@class FOXStencil.Element: FOXStencil.Layout
+---@class FOXStencil.Element: FOXStencil.Element.Class, FOXStencil.Layout
 ---@field layout FOXStencil.Layout?
 ---@field events table
 ---@field funcs table
 ---@field state table
+---@class FOXStencil.Element.Class
 local class = {}
+---@alias FOXStencil.Element.Builder FOXStencil.Element.Class|fun(root: ModelPart): FOXStencil.Element
 
 ---@return FOXStencil.Element
 ---@nodiscard
@@ -41,9 +43,10 @@ local function new()
 	}, {
 		__index = class,
 		__type = "FOXStencil.Element",
-	})
+	}) --[[@as FOXStencil.Element]]
 end
 
+---@param self FOXStencil.Element
 ---@param layout FOXStencil.Layout
 function class:setLayout(layout)
 	layout = layout:copy()
@@ -57,6 +60,7 @@ function class:setLayout(layout)
 	getmetatable(self).__styles = layout.styles
 end
 
+---@param self FOXStencil.Element
 ---@return FOXStencil.Layout
 ---@nodiscard
 function class:copy()
@@ -85,9 +89,13 @@ function class:copy()
 	}, {
 		__index = class,
 		__type = "FOXStencil.Element",
-	})
+	}) --[[@as FOXStencil.Element]]
 
 	return layout
 end
 
-return new
+return setmetatable(class, {
+	__call = function(_)
+		return new()
+	end
+}) --[[@as FOXStencil.Element.Builder]]
