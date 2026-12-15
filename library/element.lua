@@ -34,10 +34,12 @@ local function new()
 		state = {},
 		funcs = {},
 		baked = true,
+		temp = {
+			__styles = {},
+			__deepstyles = {},
+		},
 	}, {
 		__index = class,
-		__styles = {},
-		__deepstyles = {},
 		__type = "FOXStencil.Element",
 	})
 end
@@ -76,10 +78,12 @@ function class:copy()
 		state = {},
 		funcs = self.funcs,
 		baked = true,
+		temp = {
+			__styles = setmetatable(styles, { __index = self.styles }),
+			__deepstyles = {},
+		},
 	}, {
 		__index = class,
-		__styles = setmetatable(styles, { __index = self.styles }),
-		__deepstyles = {},
 		__type = "FOXStencil.Element",
 	})
 

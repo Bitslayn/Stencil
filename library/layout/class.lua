@@ -5,12 +5,15 @@
 ---@field part ModelPart
 ---@field layers table<string, FOXStencil.Layers>
 ---@field baked boolean
+---@field temp table
 local class = {}
+class.__index = class
+class.__type = "FOXStencil.Layout"
 
 ---@param layout FOXStencil.Layout
 local function restore(layout)
-	layout.styles = setmetatable({}, { __index = getmetatable(layout).__styles })
-	for key, value in pairs(getmetatable(layout).__deepstyles) do
+	layout.styles = setmetatable({}, { __index = layout.temp.__styles })
+	for key, value in pairs(layout.temp.__deepstyles) do
 		layout.styles[key] = setmetatable({}, { __index = value })
 	end
 end
@@ -77,17 +80,16 @@ local function new(styles, parent)
 		children = {},
 		root = root,
 		part = part,
-	}, {
-		__index = class,
-		__styles = setmetatable(styles, { __index = defaults.styles }),
-		__deepstyles = {
-			sizing = styles.sizing and setmetatable(styles.sizing, { __index = defaults.sizing }),
-			label = styles.label and setmetatable(styles.label, { __index = defaults.label }),
-			sprite = styles.sprite and setmetatable(styles.sprite, { __index = defaults.sprite }),
-			border = styles.border and setmetatable(styles.border, { __index = defaults.border }),
+		temp = {
+			__styles = setmetatable(styles, { __index = defaults.styles }),
+			__deepstyles = {
+				sizing = styles.sizing and setmetatable(styles.sizing, { __index = defaults.sizing }),
+				label = styles.label and setmetatable(styles.label, { __index = defaults.label }),
+				sprite = styles.sprite and setmetatable(styles.sprite, { __index = defaults.sprite }),
+				border = styles.border and setmetatable(styles.border, { __index = defaults.border }),
+			},
 		},
-		__type = "FOXStencil.Layout",
-	})
+	}, class)
 
 	layout.layers = {
 		label(layout),
@@ -129,12 +131,11 @@ function class:copy()
 		children = self.children,
 		root = self.root:copy("root"),
 		baked = true,
-	}, {
-		__index = class,
-		__styles = setmetatable(styles, { __index = defaults.styles }),
-		__deepstyles = {},
-		__type = "FOXStencil.Layout",
-	})
+		temp = {
+			__styles = setmetatable(styles, { __index = defaults.styles }),
+			__deepstyles = {},
+		},
+	}, class)
 
 	return layout
 end
