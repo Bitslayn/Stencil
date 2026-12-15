@@ -1,11 +1,18 @@
 --[[
-Elements hold onto a single layout which can be hotswapped causing a rebuild if the size changes
-The layout for container elements is NOT hotswappable
-It is possible to set which layout children get parented to in container elements
-Layouts are immutable STOP THINKING ABOUT IT
-]]
+Elements can be static or flexible
 
--- TODO extended sprites need to escape their bounds + other qol tweaks
+Static:
+- don't allow their layout to update when the surrounding layout changes
+- can be copied then rendered in multiple places
+- can change shape for things like folders
+
+Flexible:
+- like containers
+- exist in one place and cannot be copied
+- allows additional properties like changing which layout children get added to
+
+All other layouts behave like normal. They cannot be copied as that just complicates things. This also means that layouts are mutable.
+]]
 
 ---@class FOXStencil.Element: FOXStencil.Layout
 ---@field layout FOXStencil.Layout?

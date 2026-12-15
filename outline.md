@@ -3,12 +3,12 @@
 The goal is to allow baking and reusing elements.
 
 ```lua
-local close_button = stencil.widget.button:new({
+local close_button = stencil.widgets.button("close_button", {
 	label = "Close",
-	color = stencil.theme.colors.caution
+	color = stencil.theme.colors.caution,
 })
 
-function close_button.onClick(self)
+function close_button.click(self)
 	self.parent:remove()
 end
 ```
@@ -16,15 +16,17 @@ end
 Under the surface, elements are constructed from layouts.
 
 ```lua
-layout:new({
+stencil.layout({
 	slice = theme.slices.button,
 	color = styles.color or theme.colors.primary,
 
-	direction = "horizontal",
+	vertical = false,
 
-	child = {
+	children = {
 		{
-			label = styles.label or "Button",
+			label = {
+				text = styles.label or "Button"
+			},
 		},
 	},
 })
@@ -33,13 +35,11 @@ layout:new({
 Some elements might require complex functionality, like windows for example. A toolbar with a close button might want to index its parent. You may also need to index through a window to access its children.
 
 ```lua
-local example_window = stencil.containers.window:new({
-	id = "example_window",
+local example_window = stencil.widgets.window("example_window", {
 	title = "Window",
 })
 
-local month_dropdown = stencil.widget.dropdown:new({
-	id = "month_dropdown",
+local month_dropdown = stencil.widgets.dropdown("month_dropdown", {
 	content = { "Jan", "Feb", "Mar" },
 })
 
