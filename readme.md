@@ -5,8 +5,8 @@
 ## Checklist
 
 - [x] Get monolayouts working
-- [ ] Get polylayouts working
-- [ ] Write API for elements to manage layouts
+- [x] Get polylayouts working
+- [ ] Develop elements class
 - [ ] Write all element builders
 
 - [ ] Write wiki and docs
