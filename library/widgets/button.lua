@@ -4,7 +4,7 @@ return function(lib)
 	---@field label string?
 	---@field icon Texture?
 	---@field color Vector3|Vector4?
-	---@field variant "normal"|"transparent"?
+	---@field variant "normal"|"invisible"?
 
 	-- The layout builders are used to build the layout for when a button is hovered, pressed down, or both!
 	-- The variant offers some deeper customization on the appearance.
@@ -22,7 +22,7 @@ return function(lib)
 	function variants.normal(styles, children, hover, press)
 		local color = styles.color or lib.theme.colors.body
 		return lib.layout({
-			size = vec(12, 9),
+			size = vec(9, 9),
 			color = math.lerp(color, 1, hover and 0.25 or 0) --[[@as Vector3]],
 			sprite = press and lib.theme.slices.normal or lib.theme.slices.raised,
 			padding = vec(3, 3, 3, 3),
@@ -37,15 +37,16 @@ return function(lib)
 	---@param children FOXStencil.Layout[]
 	---@param hover boolean
 	---@param press boolean
-	function variants.transparent(styles, children, hover, press)
+	function variants.invisible(styles, children, hover, press)
 		local color = styles.color or lib.theme.colors.text
 		return lib.layout({
-			size = vec(15, 15),
+			size = vec(9, 9),
 			color = color,
 			border = hover and {
 				weight = vec(1, 1, 1, 1),
 				extend = vec(-1, -1, -1, -1),
 			} or nil,
+			padding = vec(3, 3, 3, 3),
 			gap = 3,
 			align = vec(0.5, 0.5),
 			shift = press and vec(0, 1) or vec(0, 0),
