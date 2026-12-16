@@ -1,6 +1,3 @@
----@class FOXStencil.LayoutAlgorithm
-local lib = {}
-
 ---@param layout FOXStencil.Layout
 local function restore(layout)
 	layout.styles = setmetatable({}, { __index = layout.temp.__styles })
@@ -54,23 +51,10 @@ local function pad(styles)
 	}
 end
 
----@param layout FOXStencil.Layout
-function lib.render(layout)
-	restore_all(layout)
-
-	lib.size(layout, 1)
-	lib.grow(layout, 1)
-	lib.size(layout, 2)
-	lib.grow(layout, 2)
-	lib.position(layout)
-
-	draw_all(layout)
-end
-
 ---Recursively calculates size of all children
 ---@param layout FOXStencil.Layout
 ---@param axis integer
-function lib.size(layout, axis)
+local function layout_size(layout, axis)
 	if layout.baked then return end
 	local styles = layout.styles
 	local a, b = rotate(styles)
@@ -89,7 +73,7 @@ function lib.size(layout, axis)
 	local size = 0
 	for i = 1, #layout.children do
 		local child = layout.children[i].styles
-		lib.size(layout.children[i], axis)
+		layout_size(layout.children[i], axis)
 
 		if axis == a then
 			size = size + child.size[a]
@@ -124,7 +108,7 @@ end
 ---Recursively grows child elements
 ---@param layout FOXStencil.Layout
 ---@param axis integer
-function lib.grow(layout, axis)
+local function layout_grow(layout, axis)
 	if layout.baked then return end
 	local styles = layout.styles
 	local a, b = rotate(styles)
@@ -203,13 +187,13 @@ function lib.grow(layout, axis)
 	-- Recurse children
 
 	for i = 1, #layout.children do
-		lib.grow(layout.children[i], axis)
+		layout_grow(layout.children[i], axis)
 	end
 end
 
 ---Recursively calculates position of all children
 ---@param layout FOXStencil.Layout
-function lib.position(layout)
+local function layout_position(layout)
 	if layout.baked then return end
 	local styles = layout.styles
 	local a, b = rotate(styles)
@@ -220,7 +204,7 @@ function lib.position(layout)
 	local offset = p[a][1]
 	for i = 1, #layout.children do
 		local child = layout.children[i].styles
-		lib.position(layout.children[i])
+		layout_position(layout.children[i])
 
 		-- Initialize
 		child.pos = child.pos:copy()
@@ -247,4 +231,17 @@ function lib.position(layout)
 	end
 end
 
-return lib
+---@param layout FOXStencil.Layout
+local function render(layout)
+	restore_all(layout)
+
+	layout_size(layout, 1)
+	layout_grow(layout, 1)
+	layout_size(layout, 2)
+	layout_grow(layout, 2)
+	layout_position(layout)
+
+	draw_all(layout)
+end
+
+return render

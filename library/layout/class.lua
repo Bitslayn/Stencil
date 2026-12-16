@@ -64,7 +64,7 @@ local function new(styles, parent)
 		end
 	end
 
-	algorithm.render(layout)
+	algorithm(layout)
 
 	return layout
 end
