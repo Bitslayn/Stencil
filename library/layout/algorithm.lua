@@ -1,6 +1,40 @@
 ---@class FOXStencil.LayoutAlgorithm
 local lib = {}
 
+---@param layout FOXStencil.Layout
+local function restore(layout)
+	layout.styles = setmetatable({}, { __index = layout.temp.__styles })
+	for key, value in pairs(layout.temp.__deepstyles) do
+		layout.styles[key] = setmetatable({}, { __index = value })
+	end
+end
+
+---@param layout FOXStencil.Layout
+local function restore_all(layout)
+	restore(layout)
+	if layout.baked then return end
+	for i = 1, #layout.children do
+		restore_all(layout.children[i])
+	end
+end
+
+---@param layout FOXStencil.Layout
+local function draw(layout)
+	layout.root:pos(-layout.styles.pos:augmented())
+	for i = 1, #layout.layers do
+		layout.layers[i]:draw()
+	end
+end
+
+---@param layout FOXStencil.Layout
+local function draw_all(layout)
+	draw(layout)
+	if layout.baked then return end
+	for i = 1, #layout.children do
+		draw_all(layout.children[i])
+	end
+end
+
 ---@param styles FOXStencil.Styles
 ---@return integer, integer
 local function rotate(styles)
@@ -20,11 +54,23 @@ local function pad(styles)
 	}
 end
 
+---@param layout FOXStencil.Layout
+function lib.render(layout)
+	restore_all(layout)
+
+	lib.size(layout, 1)
+	lib.grow(layout, 1)
+	lib.size(layout, 2)
+	lib.grow(layout, 2)
+	lib.position(layout)
+
+	draw_all(layout)
+end
+
 ---Recursively calculates size of all children
 ---@param layout FOXStencil.Layout
 ---@param axis integer
 function lib.size(layout, axis)
-	if layout.baked then return end
 	local styles = layout.styles
 	local a, b = rotate(styles)
 	local p = pad(styles)
@@ -78,7 +124,6 @@ end
 ---@param layout FOXStencil.Layout
 ---@param axis integer
 function lib.grow(layout, axis)
-	if layout.baked then return end
 	local styles = layout.styles
 	local a, b = rotate(styles)
 	local p = pad(styles)
@@ -163,7 +208,6 @@ end
 ---Recursively calculates position of all children
 ---@param layout FOXStencil.Layout
 function lib.position(layout)
-	if layout.baked then return end
 	local styles = layout.styles
 	local a, b = rotate(styles)
 	local p = pad(styles)

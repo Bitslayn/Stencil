@@ -10,54 +10,7 @@
 local class = {}
 ---@alias FOXStencil.Layout.Builder FOXStencil.Layout.Class|fun(styles: FOXStencil.Styles): FOXStencil.Layout
 
----@param layout FOXStencil.Layout
-local function restore(layout)
-	layout.styles = setmetatable({}, { __index = layout.temp.__styles })
-	for key, value in pairs(layout.temp.__deepstyles) do
-		layout.styles[key] = setmetatable({}, { __index = value })
-	end
-end
-
----@param layout FOXStencil.Layout
-local function restore_all(layout)
-	restore(layout)
-	if layout.baked then return end
-	for i = 1, #layout.children do
-		restore_all(layout.children[i])
-	end
-end
-
----@param layout FOXStencil.Layout
-local function draw(layout)
-	layout.root:pos(-layout.styles.pos:augmented())
-	for i = 1, #layout.layers do
-		layout.layers[i]:draw()
-	end
-end
-
----@param layout FOXStencil.Layout
-local function draw_all(layout)
-	draw(layout)
-	if layout.baked then return end
-	for i = 1, #layout.children do
-		draw_all(layout.children[i])
-	end
-end
-
 local algorithm = require("./algorithm")
-
----@param layout FOXStencil.Layout
-local function render(layout)
-	restore_all(layout)
-
-	algorithm.size(layout, 1)
-	algorithm.grow(layout, 1)
-	algorithm.size(layout, 2)
-	algorithm.grow(layout, 2)
-	algorithm.position(layout)
-
-	draw_all(layout)
-end
 
 ---@alias FOXStencil.Layers.Any FOXStencil.Layers.Border|FOXStencil.Layers.Label|FOXStencil.Layers.Sprite
 
@@ -111,7 +64,7 @@ local function new(styles, parent)
 		end
 	end
 
-	render(layout)
+	algorithm.render(layout)
 
 	return layout
 end
