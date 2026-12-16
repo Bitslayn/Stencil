@@ -58,7 +58,7 @@ function class:setLayout(layout)
 	element.part:remove()
 	element.part = layout.root:copy("part"):moveTo(element.root)
 
-	getmetatable(element).__styles = layout.styles
+	element.temp.__styles = element.styles
 end
 
 ---@param self FOXStencil.Element
