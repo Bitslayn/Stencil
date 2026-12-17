@@ -18,7 +18,7 @@ local label = require("./layers/label")
 local sprite = require("./layers/sprite")
 local border = require("./layers/border")
 
-local defaults = require("./defaults")
+local defaults = require("./styles")
 
 ---Creates a new layout with the given styles
 ---@param styles FOXStencil.Styles
