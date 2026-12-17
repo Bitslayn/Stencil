@@ -1,11 +1,10 @@
 ---@class FOXStencil.Layout: FOXStencil.Layout.Class
----@field styles FOXStencil.Styles
+---@field styles FOXStencil.StylesComponent
 ---@field children FOXStencil.Layout[]
 ---@field root ModelPart
 ---@field part ModelPart
 ---@field layers FOXStencil.Layers.Any[]
 ---@field baked boolean
----@field temp table
 ---@class FOXStencil.Layout.Class
 local class = {}
 ---@alias FOXStencil.Layout.Builder FOXStencil.Layout.Class|fun(styles: FOXStencil.Styles): FOXStencil.Layout
@@ -18,7 +17,7 @@ local label = require("./layers/label")
 local sprite = require("./layers/sprite")
 local border = require("./layers/border")
 
-local defaults = require("./styles")
+local build_styles = require("./styles")
 
 ---Creates a new layout with the given styles
 ---@param styles FOXStencil.Styles
@@ -30,17 +29,9 @@ local function new(styles, parent)
 
 	local layout = setmetatable({
 		children = {},
+		styles = build_styles(styles),
 		root = root,
 		part = part,
-		temp = {
-			__styles = setmetatable(styles, { __index = defaults.styles }),
-			__deepstyles = {
-				sizing = styles.sizing and setmetatable(styles.sizing, { __index = defaults.sizing }),
-				label = styles.label and setmetatable(styles.label, { __index = defaults.label }),
-				sprite = styles.sprite and setmetatable(styles.sprite, { __index = defaults.sprite }),
-				border = styles.border and setmetatable(styles.border, { __index = defaults.border }),
-			},
-		},
 	}, {
 		__index = class,
 		__type = "FOXStencil.Layout",
@@ -73,23 +64,12 @@ end
 ---@return FOXStencil.Layout
 ---@nodiscard
 function class:copy()
-	local styles = {}
-	for key, value in pairs(self.styles) do
-		styles[key] = value
-	end
-
 	local layout = setmetatable({
-		styles = styles,
-		layers = {},
-		children = self.children,
+		styles = self.styles:copy(),
 		root = self.root:copy("root"),
 		baked = true,
-		temp = {
-			__styles = setmetatable(styles, { __index = defaults.styles }),
-			__deepstyles = {},
-		},
 	}, {
-		__index = class,
+		__index = self,
 		__type = "FOXStencil.Layout",
 	}) --[[@as FOXStencil.Layout]]
 
@@ -99,5 +79,5 @@ end
 return setmetatable(class, {
 	__call = function(_, styles)
 		return new(styles)
-	end
+	end,
 }) --[[@as FOXStencil.Layout.Builder]]

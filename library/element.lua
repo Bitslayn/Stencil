@@ -31,15 +31,10 @@ local function new()
 	return setmetatable({
 		root = root,
 		part = part,
-		layers = {},
 		events = {},
 		state = {},
 		funcs = {},
 		baked = true,
-		temp = {
-			__styles = {},
-			__deepstyles = {},
-		},
 	}, {
 		__index = class,
 		__type = "FOXStencil.Element",
@@ -57,8 +52,6 @@ function class:setLayout(layout)
 
 	element.part:remove()
 	element.part = layout.root:copy("part"):moveTo(element.root)
-
-	element.temp.__styles = element.styles
 end
 
 ---@param self FOXStencil.Element
@@ -67,15 +60,8 @@ end
 function class:copy()
 	local root = models:newPart("root"):remove()
 	local part = self.root:copy("part"):moveTo(root)
-
-	local styles = {}
-	for key, value in pairs(self.styles) do
-		styles[key] = value
-	end
-
 	local element = setmetatable({
-		styles = styles,
-		layers = {},
+		styles = self.styles:copy(),
 		children = self.children,
 		root = root,
 		part = part,
@@ -83,10 +69,6 @@ function class:copy()
 		state = {},
 		funcs = self.funcs,
 		baked = true,
-		temp = {
-			__styles = setmetatable(styles, { __index = self.styles }),
-			__deepstyles = {},
-		},
 	}, {
 		__index = class,
 		__type = "FOXStencil.Element",

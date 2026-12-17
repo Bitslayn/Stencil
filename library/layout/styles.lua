@@ -1,5 +1,3 @@
-local defaults = {}
-
 ---@class FOXStencil.Styles
 ---@field pos Vector2?
 ---@field size Vector2?
@@ -15,7 +13,7 @@ local defaults = {}
 ---@field sprite FOXStencil.Styles.Sprite?
 ---@field border FOXStencil.Styles.Border?
 ---@field children (FOXStencil.Styles|FOXStencil.Layout|FOXStencil.Element)[]?
-defaults.styles = {
+local default_styles = {
 	pos = vec(0, 0),
 	size = vec(0, 0),
 	color = vec(1, 1, 1, 1),
@@ -31,7 +29,7 @@ defaults.styles = {
 ---@class FOXStencil.Styles.Sizing
 ---@field min Vector2?
 ---@field max Vector2?
-defaults.sizing = {
+local default_sizing = {
 	min = vec(0, 0),
 	max = vec(math.huge, math.huge),
 }
@@ -42,7 +40,7 @@ defaults.sizing = {
 ---@field shadow boolean?
 ---@field outline Vector3?
 ---@field wrap boolean?
-defaults.label = {
+local default_label = {
 	text = "",
 	scale = 1,
 	shadow = false,
@@ -57,7 +55,7 @@ defaults.label = {
 ---@field grid boolean?
 ---@field extend Vector4?
 ---@field slice Vector4?
-defaults.sprite = {
+local default_sprite = {
 	texture = nil,
 	uv_pos = vec(0, 0),
 	uv_size = vec(0, 0),
@@ -69,9 +67,92 @@ defaults.sprite = {
 ---@class FOXStencil.Styles.Border
 ---@field weight Vector4?
 ---@field extend Vector4?
-defaults.border = {
+local default_border = {
 	extend = vec(0, 0, 0, 0),
 	weight = vec(0, 0, 0, 0),
 }
 
-return defaults
+---@class FOXStencil.StylesComponent: FOXStencil.Styles
+local class = {}
+
+setmetatable(default_styles, { __index = class })
+
+---@generic t
+---@param source t?
+---@param default t
+---@return t?
+---@overload fun(source: t, default: t): t
+local function create_shadow(source, default)
+	if not source then return end
+
+	-- self > shadow > source > default
+	-- Modifications are applied to either shadow or source, allowing shadow the ability for restoring
+
+	local meta = getmetatable(source)
+	if meta and meta.__shadow then
+		source = {}
+		for k in pairs(meta.__shadow) do
+			source[k] = rawget(meta.__shadow, k) or rawget(meta.__source, k) or source[k]
+		end
+		for k in pairs(meta.__source) do
+			source[k] = rawget(meta.__shadow, k) or rawget(meta.__source, k) or source[k]
+		end
+	end
+
+	local shadow = {}
+	setmetatable(shadow, { __index = source })
+	setmetatable(source, { __index = default })
+
+	return setmetatable({}, {
+		__mutate = false,
+		__source = source,
+		__shadow = shadow,
+		__index = shadow,
+		__newindex = shadow,
+	})
+end
+
+---@param styles FOXStencil.Styles
+---@return FOXStencil.StylesComponent
+local function new(styles)
+	styles = create_shadow(styles or {}, default_styles) --[[@as FOXStencil.Styles]]
+	styles.sizing = create_shadow(styles.sizing, default_sizing)
+	styles.label = create_shadow(styles.label, default_label)
+	styles.sprite = create_shadow(styles.sprite, default_sprite)
+	styles.border = create_shadow(styles.border, default_border)
+	return styles --[[@as FOXStencil.StylesComponent]]
+end
+
+function class:copy()
+	return new(self)
+end
+
+local function restore(self)
+	if not self then return end
+	local meta = getmetatable(self)
+	meta.__shadow = setmetatable({}, { __index = meta.__source })
+	meta.__index = meta.__shadow
+	meta.__newindex = meta.__mutate and meta.__source or meta.__shadow
+end
+
+---Restores this component's styles
+function class:restore()
+	restore(self)
+end
+
+local function mutate(self, state)
+	if not self then return end
+	local meta = getmetatable(self)
+	meta.__mutate = state
+	meta.__newindex = state and meta.__source or meta.__shadow
+end
+
+---Sets whether modifications made to the styles table are restorable
+---
+---A state of `true` means modifications *cannot* be restored
+---@param state boolean
+function class:mutate(state)
+	mutate(self, state)
+end
+
+return new

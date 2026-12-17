@@ -1,9 +1,14 @@
 ---@param layout FOXStencil.Layout
-local function restore(layout)
-	layout.styles = setmetatable({}, { __index = layout.temp.__styles })
-	for key, value in pairs(layout.temp.__deepstyles) do
-		layout.styles[key] = setmetatable({}, { __index = value })
+local function mutate_all(layout, state)
+	layout.styles:mutate(state)
+	for i = 1, #layout.children do
+		mutate_all(layout.children[i])
 	end
+end
+
+---@param layout FOXStencil.Layout
+local function restore(layout)
+	layout.styles:restore()
 end
 
 ---@param layout FOXStencil.Layout
@@ -18,6 +23,7 @@ end
 ---@param layout FOXStencil.Layout
 local function draw(layout)
 	layout.root:pos(-layout.styles.pos:augmented())
+	if not layout.layers then return end
 	for i = 1, #layout.layers do
 		layout.layers[i]:draw()
 	end
@@ -233,6 +239,7 @@ end
 
 ---@param layout FOXStencil.Layout
 local function render(layout)
+	mutate_all(layout, false)
 	restore_all(layout)
 
 	layout_size(layout, 1)
@@ -242,6 +249,7 @@ local function render(layout)
 	layout_position(layout)
 
 	draw_all(layout)
+	mutate_all(layout, true)
 end
 
 return render
