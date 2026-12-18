@@ -10,6 +10,7 @@ return function(lib)
 	local toolbar_buttons = lib.layout({ children = { minimize_button, close_button } })
 
 	---@param styles FOXStencil.Window.Styles
+	---@return FOXStencil.Window.Element
 	return function(styles)
 		local toolbar_gutter_icon = lib.layout({
 			sizing = { min = vec(11, 8), max = toolbar_buttons.styles.size },
@@ -60,6 +61,14 @@ return function(lib)
 			},
 		})
 
-		return window -- TODO Replace with element class
+		---@class FOXStencil.Window.Element: FOXStencil.Element
+		local element = lib.element()
+		element:setLayout(window)
+
+		function element.state.event_interact(elem, state) end
+
+		function element.state.event_click(elem) end
+
+		return element
 	end
 end
