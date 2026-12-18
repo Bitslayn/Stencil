@@ -11,9 +11,9 @@ return function(lib)
 		local element = lib.element()
 		element:setLayout(example)
 
-		function element.events.interact(elem, state) end
+		function element.state.event_interact(elem, state) end
 
-		function element.events.click(elem) end
+		function element.state.event_click(elem) end
 
 		return element
 	end
