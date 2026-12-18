@@ -28,8 +28,8 @@ local function new(styles, parent)
 	local part = root:newPart("part")
 
 	local layout = setmetatable({
-		children = {},
 		styles = build_styles(styles),
+		children = {},
 		root = root,
 		part = part,
 	}, {

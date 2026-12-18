@@ -119,28 +119,28 @@ return function(lib)
 		local element = lib.element()
 		element:setLayout(layouts[0])
 
-		function element.events.interact(elem, state)
-			local id = (state.press and 1 or 0) + (state.hover and 2 or 0) + (elem.funcs.toggled and 4 or 0)
+		function element.state.event_interact(elem, state)
+			local id = (state.press and 1 or 0) + (state.hover and 2 or 0) + (state.toggled and 4 or 0)
 			elem:setLayout(layouts[id])
 		end
 
 		function element:setOnPress(func)
-			self.funcs.onPress = func
+			self.state.event_onPress = func
 		end
 
-		function element.events.click(elem)
+		function element.state.event_click(elem, state)
 			if styles.toggle then
-				elem.funcs.toggled = not elem.funcs.toggled
-				if elem.funcs.onToggle then
-					elem.funcs.onToggle(elem.funcs.toggled, elem)
+				state.toggled = not state.toggled
+				if state.event_onToggle then
+					state.event_onToggle(state.toggled, elem)
 				end
 			end
 
-			local id = (elem.state.press and 1 or 0) + (elem.state.hover and 2 or 0) + (elem.funcs.toggled and 4 or 0)
+			local id = (state.press and 1 or 0) + (state.hover and 2 or 0) + (state.toggled and 4 or 0)
 			elem:setLayout(layouts[id])
 
-			if elem.funcs.onPress then
-				elem.funcs.onPress(elem)
+			if state.event_onPress then
+				state.event_onPress(elem)
 			end
 		end
 

@@ -55,14 +55,14 @@ return function(lib)
 			[3] = checkbox_hover_check,
 		}
 
-		function element.events.interact(elem, state)
-			local id = (elem.funcs.toggled and 1 or 0) + (state.hover and 2 or 0)
+		function element.state.event_interact(elem, state)
+			local id = (elem.state.event_toggled and 1 or 0) + (state.hover and 2 or 0)
 			elem:setLayout(layouts[id])
 		end
 
-		function element.events.click(elem)
-			elem.funcs.toggled = not elem.funcs.toggled
-			local id = (elem.funcs.toggled and 1 or 0) + (elem.state.hover and 2 or 0)
+		function element.state.event_click(elem, state)
+			state.event_toggled = not state.event_toggled
+			local id = (state.event_toggled and 1 or 0) + (state.hover and 2 or 0)
 			elem:setLayout(layouts[id])
 		end
 

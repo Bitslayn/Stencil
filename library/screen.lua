@@ -45,20 +45,20 @@ function class:press(state)
 		if last_pressed and last_pressed ~= last_hovered then
 			-- Edge case if a press happens twice without an unpress
 			last_pressed.state.press = false
-			last_pressed.events.interact(last_pressed, last_pressed.state)
+			last_pressed.state.event_interact(last_pressed, last_pressed.state)
 		end
 		last_pressed = nil
 		if last_hovered then
 			last_pressed = last_hovered
 			last_pressed.state.press = true
-			last_pressed.events.interact(last_pressed, last_pressed.state)
+			last_pressed.state.event_interact(last_pressed, last_pressed.state)
 		end
 	elseif last_pressed then
 		last_pressed.state.press = false
-		last_pressed.events.interact(last_pressed, last_pressed.state)
+		last_pressed.state.event_interact(last_pressed, last_pressed.state)
 
 		if last_pressed == last_hovered then
-			last_pressed.events.click(last_pressed)
+			last_pressed.state.event_click(last_pressed, last_pressed.state)
 		end
 		last_pressed = nil
 	end
@@ -72,11 +72,11 @@ function class:hover(pos)
 
 	if last_hovered then
 		last_hovered.state.hover = false
-		last_hovered.events.interact(last_hovered, last_hovered.state)
+		last_hovered.state.event_interact(last_hovered, last_hovered.state)
 	end
 	if hovered then
 		hovered.state.hover = true
-		hovered.events.interact(hovered, hovered.state)
+		hovered.state.event_interact(hovered, hovered.state)
 	end
 
 	last_hovered = hovered

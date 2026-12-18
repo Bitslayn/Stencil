@@ -15,9 +15,6 @@ All other layouts behave like normal. They cannot be copied as that just complic
 ]]
 
 ---@class FOXStencil.Element: FOXStencil.Element.Class, FOXStencil.Layout
----@field layout FOXStencil.Layout?
----@field events table
----@field funcs table
 ---@field state table
 ---@class FOXStencil.Element.Class
 local class = {}
@@ -31,10 +28,8 @@ local function new()
 	return setmetatable({
 		root = root,
 		part = part,
-		events = {},
-		state = {},
-		funcs = {},
 		baked = true,
+		state = {},
 	}, {
 		__index = class,
 		__type = "FOXStencil.Element",
@@ -46,7 +41,6 @@ end
 function class:setLayout(layout)
 	local element = self
 	layout = layout:copy()
-	element.layout = layout
 	element.styles = element.styles or layout.styles
 	element.children = layout.children
 
@@ -65,10 +59,8 @@ function class:copy()
 		children = self.children,
 		root = root,
 		part = part,
-		events = self.events,
-		state = {},
-		funcs = self.funcs,
 		baked = true,
+		state = setmetatable({}, { __index = self.state }),
 	}, {
 		__index = class,
 		__type = "FOXStencil.Element",
