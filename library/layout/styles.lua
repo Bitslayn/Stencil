@@ -89,19 +89,12 @@ local function create_shadow(source, default)
 	-- Modifications are applied to either shadow or source, allowing shadow the ability for restoring
 
 	local meta = getmetatable(source)
-	if meta and meta.__shadow then
-		source = {}
-		for k in pairs(meta.__shadow) do
-			source[k] = rawget(meta.__shadow, k) or rawget(meta.__source, k) or source[k]
-		end
-		for k in pairs(meta.__source) do
-			source[k] = rawget(meta.__shadow, k) or rawget(meta.__source, k) or source[k]
-		end
+	if not (meta and meta.__shadow) then
+		setmetatable(source, { __index = default })
 	end
 
 	local shadow = {}
 	setmetatable(shadow, { __index = source })
-	setmetatable(source, { __index = default })
 
 	return setmetatable({}, {
 		__mutate = false,
