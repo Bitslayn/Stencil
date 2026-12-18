@@ -97,16 +97,17 @@ local function create_shadow(source, default)
 	setmetatable(shadow, { __index = source })
 
 	return setmetatable({}, {
-		__mutate = false,
+		__mutate = true,
 		__source = source,
 		__shadow = shadow,
 		__index = shadow,
-		__newindex = shadow,
+		__newindex = source,
 	})
 end
 
 ---@param styles FOXStencil.Styles
 ---@return FOXStencil.StylesComponent
+---@nodiscard
 local function new(styles)
 	styles = create_shadow(styles or {}, default_styles) --[[@as FOXStencil.Styles]]
 	styles.sizing = create_shadow(styles.sizing, default_sizing)
@@ -116,10 +117,13 @@ local function new(styles)
 	return styles --[[@as FOXStencil.StylesComponent]]
 end
 
+---@return FOXStencil.StylesComponent
+---@nodiscard
 function class:copy()
 	return new(self)
 end
 
+---@param self table
 local function restore(self)
 	if not self then return end
 	local meta = getmetatable(self)
@@ -131,8 +135,14 @@ end
 ---Restores this component's styles
 function class:restore()
 	restore(self)
+	restore(self.sizing)
+	restore(self.label)
+	restore(self.sprite)
+	restore(self.border)
 end
 
+---@param self table
+---@param state boolean
 local function mutate(self, state)
 	if not self then return end
 	local meta = getmetatable(self)
@@ -146,6 +156,10 @@ end
 ---@param state boolean
 function class:mutate(state)
 	mutate(self, state)
+	mutate(self.sizing, state)
+	mutate(self.label, state)
+	mutate(self.sprite, state)
+	mutate(self.border, state)
 end
 
 return new
