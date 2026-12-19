@@ -1,5 +1,7 @@
 ---@param lib FOXStencil
 return function(lib)
+	---@alias FOXStencil.Icon.FrameAnimator fun(texture: Texture, uv_pos: Vector2, uv_size: Vector2, frame_count: integer, frame_time: integer): uv: Vector2
+
 	---@class FOXStencil.Icon.Styles
 	---@field texture Texture
 	---@field size Vector2?
@@ -7,10 +9,21 @@ return function(lib)
 	---@field uv_size Vector2?
 	---@field frame_count integer?
 	---@field frame_time integer?
+	---@field frame_animator FOXStencil.Icon.FrameAnimator?
 
 	local tick = 0
 	function events.world_tick()
 		tick = tick + 1
+	end
+
+	---@type FOXStencil.Icon.FrameAnimator
+	local function wrap_animator(texture, uv_pos, uv_size, frame_count, frame_time)
+		local frame = math.floor((world.getTime() / frame_time) % frame_count)
+
+		local w, h = uv_size:unpack()
+		local x = w * frame
+		local y = math.floor(x / texture:getDimensions().x) * h
+		return vec(x, y) + uv_pos
 	end
 
 	---Builds and returns a render function that animates the sprite
@@ -19,18 +32,19 @@ return function(lib)
 	---@return function
 	---@nodiscard
 	local function build_animator(sprite, styles)
-		local uv_pos = styles.uv_pos
-		local frame_count = styles.frame_count
+		local texture = styles.texture
+		local uv_pos = styles.uv_pos or vec(0, 0)
+		local uv_size = styles.uv_size or vec(0, 0)
+		local frame_count = styles.frame_count or 1
 		local frame_time = styles.frame_time or 1
-		
-		local last_tick = 0
+		local frame_animator = styles.frame_animator or wrap_animator
 
+		local last_tick = 0
 		return function()
 			if last_tick == tick then return end
 			last_tick = tick
 
-			local frame = math.floor((tick / frame_time) % frame_count)
-			sprite:uvPixels(uv_pos + vec(8, 0) * frame)
+			sprite:uvPixels(frame_animator(texture, uv_pos, uv_size, frame_count, frame_time))
 		end
 	end
 
