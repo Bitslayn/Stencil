@@ -1,5 +1,7 @@
 ---@param lib FOXStencil
 return function(lib)
+	---@class FOXStencil.Button: FOXStencil.Element
+
 	---@class FOXStencil.Button.Styles
 	---@field label string?
 	---@field icon FOXStencil.Layout?
@@ -83,9 +85,9 @@ return function(lib)
 			or { button_label, icon }
 	end
 
-	---Creates a new button element. Buttons can be colored, and have a label and icon.
+	---Creates a new button. Buttons can be colored, have a label and icon.
 	---@param styles FOXStencil.Button.Styles
-	---@return FOXStencil.Button.Element
+	---@return FOXStencil.Button
 	return function(styles)
 		-- A button's label and icon do not change! These can be built once and reused!
 
@@ -108,8 +110,7 @@ return function(lib)
 
 		-- An element is created for the button that controls its appearance based on user input!
 
-		---@class FOXStencil.Button.Element: FOXStencil.Element
-		local element = lib.element()
+		local element = lib.element() --[[@as FOXStencil.Button]]
 		element:setLayout(layouts[0])
 
 		function element.state.event_interact(elem, state)
@@ -137,6 +138,6 @@ return function(lib)
 			end
 		end
 
-		return element --[[@as FOXStencil.Button.Element]]
+		return element
 	end
 end

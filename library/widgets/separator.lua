@@ -1,10 +1,13 @@
 ---@param lib FOXStencil
 return function(lib)
+	---@class FOXStencil.Separator: FOXStencil.Layout
+
 	---@class FOXStencil.Separator.Styles
 	---@field label string?
 
+	---Creates a new separator
 	---@param styles FOXStencil.Separator.Styles
-	---@return FOXStencil.Layout
+	---@return FOXStencil.Separator
 	return function(styles)
 		---@type FOXStencil.Styles
 		local gutter = {
@@ -29,7 +32,7 @@ return function(lib)
 				},
 				styles.label and gutter,
 			},
-		})
+		}) --[[@as FOXStencil.Separator]]
 
 		return separator
 	end

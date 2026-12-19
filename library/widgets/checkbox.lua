@@ -1,5 +1,7 @@
 ---@param lib FOXStencil
 return function(lib)
+	---@class FOXStencil.Checkbox: FOXStencil.Element
+
 	---@class FOXStencil.Checkbox.Styles
 	---@field label string?
 	---@field color Vector3|Vector4?
@@ -37,15 +39,14 @@ return function(lib)
 	end
 
 	---@param styles FOXStencil.Checkbox.Styles
-	---@return FOXStencil.Checkbox.Element
+	---@return FOXStencil.Checkbox
 	return function(styles)
 		local checkbox = normal(styles, false, false)
 		local checkbox_check = normal(styles, false, true)
 		local checkbox_hover = normal(styles, true, false)
 		local checkbox_hover_check = normal(styles, true, true)
 
-		---@class FOXStencil.Checkbox.Element: FOXStencil.Element
-		local element = lib.element()
+		local element = lib.element() --[[@as FOXStencil.Checkbox]]
 		element:setLayout(checkbox)
 
 		local layouts = {
@@ -66,6 +67,6 @@ return function(lib)
 			elem:setLayout(layouts[id])
 		end
 
-		return element --[[@as FOXStencil.Checkbox.Element]]
+		return element
 	end
 end

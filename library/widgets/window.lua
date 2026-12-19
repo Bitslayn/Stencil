@@ -1,5 +1,7 @@
 ---@param lib FOXStencil
 return function(lib)
+	---@class FOXStencil.Window.Element: FOXStencil.Element
+
 	---@class FOXStencil.Window.Styles
 	---@field title string?
 	---@field icon FOXStencil.Layout?
@@ -9,6 +11,7 @@ return function(lib)
 	local close_button = lib.widgets.button({ label = "x", variant = "invisible" })
 	local toolbar_buttons = lib.layout({ children = { minimize_button, close_button } })
 
+	---Creates a new window
 	---@param styles FOXStencil.Window.Styles
 	---@return FOXStencil.Window.Element
 	return function(styles)
@@ -53,8 +56,7 @@ return function(lib)
 			},
 		})
 
-		---@class FOXStencil.Window.Element: FOXStencil.Element
-		local element = lib.element()
+		local element = lib.element() --[[@as FOXStencil.Window.Element]]
 		element:setLayout(window)
 
 		function element.state.event_interact(elem, state) end

@@ -1,6 +1,6 @@
 ---@param lib FOXStencil
 return function(lib)
-	---@alias FOXStencil.Icon.FrameAnimator fun(texture: Texture, uv_pos: Vector2, uv_size: Vector2, frame_count: integer, frame_time: integer): uv_pixels: Vector2
+	---@class FOXStencil.Icon: FOXStencil.Layout
 
 	---@class FOXStencil.Icon.Styles
 	---@field texture Texture
@@ -10,7 +10,8 @@ return function(lib)
 	---@field frame_count integer?
 	---@field frame_time integer?
 	---@field frame_animator FOXStencil.Icon.FrameAnimator?
-
+	---@alias FOXStencil.Icon.FrameAnimator fun(texture: Texture, uv_pos: Vector2, uv_size: Vector2, frame_count: integer, frame_time: integer): uv_pixels: Vector2
+	
 	local tick = 0
 	function events.world_tick()
 		tick = tick + 1
@@ -48,10 +49,11 @@ return function(lib)
 		end
 	end
 
+	---Creates a new icon
 	---@param styles FOXStencil.Icon.Styles
-	---@return FOXStencil.Layout
+	---@return FOXStencil.Icon
 	return function(styles)
-		local icon = lib.layout({ size = styles.size or vec(8, 8) })
+		local icon = lib.layout({ size = styles.size or vec(8, 8) }) --[[@as FOXStencil.Icon]]
 
 		local dim = styles.texture:getDimensions()
 		local sprite = icon.part:newSprite("sprite")
