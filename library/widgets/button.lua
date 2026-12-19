@@ -2,7 +2,7 @@
 return function(lib)
 	---@class FOXStencil.Button.Styles
 	---@field label string?
-	---@field icon Texture?
+	---@field icon FOXStencil.Layout?
 	---@field color Vector3|Vector4?
 	---@field toggle boolean?
 	---@field toggle_label string?
@@ -77,17 +77,10 @@ return function(lib)
 		local icon = toggle and styles.toggle_icon or styles.icon
 
 		local button_label = label and lib.layout({ label = { text = label } })
-		local button_icon = icon and lib.layout({
-			size = vec(8, 8),
-			sprite = {
-				texture = icon,
-				uv_size = icon:getDimensions(),
-			},
-		})
 
 		return string.lower(styles.icon_side or "right") == "left"
-			and { button_icon, button_label }
-			or { button_label, button_icon }
+			and { icon, button_label }
+			or { button_label, icon }
 	end
 
 	---Creates a new button element. Buttons can be colored, and have a label and icon.

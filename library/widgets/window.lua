@@ -2,7 +2,7 @@
 return function(lib)
 	---@class FOXStencil.Window.Styles
 	---@field title string?
-	---@field icon Texture?
+	---@field icon FOXStencil.Layout?
 	---@field children (FOXStencil.Layout|FOXStencil.Styles)[]?
 
 	local minimize_button = lib.widgets.button({ label = "⏷", toggle_label = "⏶", toggle_color = lib.theme.colors.text, variant = "invisible", toggle = true })
@@ -16,15 +16,7 @@ return function(lib)
 			sizing = { min = vec(11, 8), max = toolbar_buttons.styles.size },
 			align = vec(0, 0.5),
 			padding = vec(0, 0, 0, 3),
-			children = {
-				{
-					size = vec(8, 8),
-					sprite = styles.icon and {
-						texture = styles.icon,
-						uv_size = styles.icon:getDimensions(),
-					},
-				},
-			},
+			children = { styles.icon },
 		})
 
 		local toolbar_title = lib.layout({ label = { text = styles.title or "Window" } })
