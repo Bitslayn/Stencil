@@ -1,6 +1,6 @@
 ---@param lib FOXStencil
 return function(lib)
-	---@alias FOXStencil.Icon.FrameAnimator fun(texture: Texture, uv_pos: Vector2, uv_size: Vector2, frame_count: integer, frame_time: integer): uv: Vector2
+	---@alias FOXStencil.Icon.FrameAnimator fun(texture: Texture, uv_pos: Vector2, uv_size: Vector2, frame_count: integer, frame_time: integer): uv_pixels: Vector2
 
 	---@class FOXStencil.Icon.Styles
 	---@field texture Texture
