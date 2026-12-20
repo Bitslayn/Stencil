@@ -3,7 +3,7 @@
 ---@field children FOXStencil.Layout[]
 ---@field root ModelPart
 ---@field part ModelPart
----@field layers table<string, false|FOXStencil.Layers.Any>
+---@field layers table<string, FOXStencil.Layers.Any>
 ---@field baked boolean
 ---@class FOXStencil.Layout.Class
 local class = {}
@@ -26,11 +26,7 @@ local function new(styles, parent)
 		children = {},
 		root = root,
 		part = part,
-		layers = {
-			border = false,
-			label = false,
-			sprite = false,
-		},
+		layers = {},
 	}, {
 		__index = class,
 		__type = "FOXStencil.Layout",
