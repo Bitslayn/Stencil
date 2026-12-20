@@ -19,7 +19,7 @@ return function(lib)
 
 	---@type FOXStencil.Icon.FrameAnimator
 	local function wrap_animator(texture, uv_pos, uv_size, frame_count, frame_time)
-		local frame = math.floor((world.getTime() / frame_time) % frame_count)
+		local frame = math.floor((tick / frame_time) % frame_count)
 
 		local w, h = uv_size:unpack()
 		local x = w * frame
