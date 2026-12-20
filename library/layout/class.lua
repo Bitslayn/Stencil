@@ -3,19 +3,13 @@
 ---@field children FOXStencil.Layout[]
 ---@field root ModelPart
 ---@field part ModelPart
----@field layers FOXStencil.Layers.Any[]
+---@field layers table<string, false|FOXStencil.Layers.Any>
 ---@field baked boolean
 ---@class FOXStencil.Layout.Class
 local class = {}
 ---@alias FOXStencil.Layout.Builder FOXStencil.Layout.Class|fun(styles: FOXStencil.Styles): FOXStencil.Layout
 
 local algorithm = require("./algorithm")
-
----@alias FOXStencil.Layers.Any FOXStencil.Layers.Border|FOXStencil.Layers.Label|FOXStencil.Layers.Sprite
-
-local label = require("./layers/label")
-local sprite = require("./layers/sprite")
-local border = require("./layers/border")
 
 local build_styles = require("./styles")
 
@@ -32,16 +26,15 @@ local function new(styles, parent)
 		children = {},
 		root = root,
 		part = part,
+		layers = {
+			border = false,
+			label = false,
+			sprite = false,
+		},
 	}, {
 		__index = class,
 		__type = "FOXStencil.Layout",
 	}) --[[@as FOXStencil.Layout]]
-
-	layout.layers = {
-		label(layout),
-		sprite(layout),
-		border(layout),
-	}
 
 	if styles.children then
 		for _, child in pairs(styles.children) do

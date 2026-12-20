@@ -13,13 +13,28 @@ local function restore_all(layout)
 	end
 end
 
+---@alias FOXStencil.Layers.Any FOXStencil.Layers.Border|FOXStencil.Layers.Label|FOXStencil.Layers.Sprite
+local layer_builders = {
+	border = require("./layers/border"),
+	label = require("./layers/label"),
+	sprite = require("./layers/sprite"),
+}
+
 ---@param layout FOXStencil.Layout
 local function draw(layout)
 	layout.styles:mutate(true)
 	layout.root:pos(-layout.styles.pos:augmented())
+
+	-- Initialize layers that haven't been initialized yet, then redraw the layer
+
 	if not layout.layers then return end
-	for i = 1, #layout.layers do
-		layout.layers[i]:draw()
+	for key in pairs(layer_builders) do
+		if layout.styles[key] then
+			if not layout.layers[key] then
+				layout.layers[key] = layer_builders[key](layout)
+			end
+			layout.layers[key]:draw()
+		end
 	end
 end
 
