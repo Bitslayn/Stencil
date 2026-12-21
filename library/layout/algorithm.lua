@@ -1,17 +1,17 @@
 ---@param layout FOXStencil.Layout
-local function restore_all(layout)
+local function restore(layout)
 	layout.styles:mutate(false)
 
 	if not layout.dirty then return end
 	layout.styles:restore()
 
 	for i = 1, #layout.children do
-		restore_all(layout.children[i])
+		restore(layout.children[i])
 	end
 end
 
 ---@param layout FOXStencil.Layout
-local function draw_all(layout)
+local function draw(layout)
 	layout.root:pos(-layout.styles.pos:augmented())
 	layout.styles:mutate(true)
 
@@ -21,7 +21,7 @@ local function draw_all(layout)
 	layout.dirty = false
 
 	for i = 1, #layout.children do
-		draw_all(layout.children[i])
+		draw(layout.children[i])
 	end
 end
 
@@ -226,7 +226,7 @@ end
 
 ---@param layout FOXStencil.Layout
 local function render(layout)
-	restore_all(layout)
+	restore(layout)
 
 	layout_size(layout, 1)
 	layout_grow(layout, 1)
@@ -234,7 +234,7 @@ local function render(layout)
 	layout_grow(layout, 2)
 	layout_position(layout)
 
-	draw_all(layout)
+	draw(layout)
 end
 
 return render
