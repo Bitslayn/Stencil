@@ -70,6 +70,7 @@ function class:copy()
 end
 
 return setmetatable(class, {
+	__index = require("./layout/class"),
 	__call = function(_)
 		return new()
 	end,

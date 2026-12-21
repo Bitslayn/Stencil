@@ -13,6 +13,13 @@ local algorithm = require("./algorithm")
 
 local build_styles = require("./styles")
 
+---@alias FOXStencil.Layers.Any FOXStencil.Layers.Border|FOXStencil.Layers.Label|FOXStencil.Layers.Sprite
+local layer_builders = {
+	border = require("./layers/border"),
+	label = require("./layers/label"),
+	sprite = require("./layers/sprite"),
+}
+
 ---Creates a new layout with the given styles
 ---@param styles FOXStencil.Styles
 ---@param parent ModelPart?
@@ -47,6 +54,24 @@ local function new(styles, parent)
 	algorithm(layout)
 
 	return layout
+end
+
+---Redraws this layout's appearance
+---@param self FOXStencil.Layout
+function class:draw()
+	self.root:pos(-self.styles.pos:augmented())
+
+	-- Initialize layers that haven't been initialized yet, then redraw the layer
+
+	if not self.layers then return end
+	for key in pairs(layer_builders) do
+		if self.styles[key] then
+			if not self.layers[key] then
+				self.layers[key] = layer_builders[key](self)
+			end
+			self.layers[key]:draw()
+		end
+	end
 end
 
 ---@param self FOXStencil.Layout
