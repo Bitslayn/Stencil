@@ -40,7 +40,7 @@ end
 function class:setLayout(layout)
 	local element = self
 	layout:update()
-	layout = layout:copy()
+	layout = layout
 	element.styles = element.styles or layout.styles
 	element.children = layout.children
 
