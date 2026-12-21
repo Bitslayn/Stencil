@@ -7,7 +7,7 @@ end
 ---@param layout FOXStencil.Layout
 local function restore_all(layout)
 	restore(layout)
-	if layout.baked then return end
+	if not layout.dirty then return end
 	for i = 1, #layout.children do
 		restore_all(layout.children[i])
 	end
@@ -17,7 +17,7 @@ end
 local function draw_all(layout)
 	layout:draw()
 	layout.styles:mutate(true)
-	if layout.baked then return end
+	if not layout.dirty then return end
 	for i = 1, #layout.children do
 		draw_all(layout.children[i])
 	end
@@ -46,7 +46,7 @@ end
 ---@param layout FOXStencil.Layout
 ---@param axis integer
 local function layout_size(layout, axis)
-	if layout.baked then return end
+	if not layout.dirty then return end
 	local styles = layout.styles
 	local a, b = rotate(styles)
 	local p = pad(styles)
@@ -100,7 +100,7 @@ end
 ---@param layout FOXStencil.Layout
 ---@param axis integer
 local function layout_grow(layout, axis)
-	if layout.baked then return end
+	if not layout.dirty then return end
 	local styles = layout.styles
 	local a, b = rotate(styles)
 	local p = pad(styles)
@@ -185,7 +185,7 @@ end
 ---Recursively calculates position of all children
 ---@param layout FOXStencil.Layout
 local function layout_position(layout)
-	if layout.baked then return end
+	if not layout.dirty then return end
 	local styles = layout.styles
 	local a, b = rotate(styles)
 	local p = pad(styles)

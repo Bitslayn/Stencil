@@ -4,7 +4,7 @@
 ---@field root ModelPart
 ---@field part ModelPart
 ---@field layers table<string, FOXStencil.Layers.Any>
----@field baked boolean
+---@field dirty boolean?
 ---@class FOXStencil.Layout.Class
 local class = {}
 ---@alias FOXStencil.Layout.Builder FOXStencil.Layout.Class|fun(styles: FOXStencil.Styles): FOXStencil.Layout
@@ -34,6 +34,7 @@ local function new(styles, parent)
 		root = root,
 		part = part,
 		layers = {},
+		dirty = true,
 	}, {
 		__index = class,
 		__type = "FOXStencil.Layout",
@@ -50,8 +51,6 @@ local function new(styles, parent)
 			end
 		end
 	end
-
-	algorithm(layout)
 
 	return layout
 end
@@ -74,6 +73,12 @@ function class:draw()
 	end
 end
 
+---Runs the layout algorithm
+---@param self FOXStencil.Layout
+function class:update()
+	algorithm(self)
+end
+
 ---@param self FOXStencil.Layout
 ---@return FOXStencil.Layout
 ---@nodiscard
@@ -81,7 +86,6 @@ function class:copy()
 	local layout = setmetatable({
 		styles = self.styles:copy(),
 		root = self.root:copy("root"),
-		baked = true,
 	}, {
 		__index = self,
 		__type = "FOXStencil.Layout",

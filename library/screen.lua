@@ -8,6 +8,7 @@ local class = {}
 ---@param self FOXStencil.Screen
 ---@param layout FOXStencil.Layout|FOXStencil.Element
 function class:addChild(layout)
+	layout:update()
 	layout = layout:copy()
 	self.children[#self.children + 1] = layout
 	layout.root:moveTo(self.root)

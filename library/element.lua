@@ -28,7 +28,6 @@ local function new()
 	return setmetatable({
 		root = root,
 		part = part,
-		baked = true,
 		state = {},
 	}, {
 		__index = class,
@@ -40,6 +39,7 @@ end
 ---@param layout FOXStencil.Layout
 function class:setLayout(layout)
 	local element = self
+	layout:update()
 	layout = layout:copy()
 	element.styles = element.styles or layout.styles
 	element.children = layout.children
@@ -59,7 +59,6 @@ function class:copy()
 		children = self.children,
 		root = root,
 		part = part,
-		baked = true,
 		state = setmetatable({}, { __index = self.state }),
 	}, {
 		__index = class,
