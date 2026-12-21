@@ -18,6 +18,8 @@ local stencil = require("Stencil/init")
 - Extract and move the Stencil folder you extracted into your `figura/data` folder
 - Use loadstring to load and call `.host_init.lua`
 ```lua
+if not host:isHost() then return end
+
 ---@module ".data/Stencil/init"
 local stencil = load(file:readString("Stencil/.host_init.lua"))()
 ```
