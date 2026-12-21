@@ -10,6 +10,7 @@ return function(lib)
 	local minimize_button = lib.widgets.button({ label = "⏷", toggle_label = "⏶", toggle_color = lib.theme.colors.text, variant = "invisible", toggle = true })
 	local close_button = lib.widgets.button({ label = "x", variant = "invisible" })
 	local toolbar_buttons = lib.layout({ children = { minimize_button, close_button } })
+	toolbar_buttons:update()
 
 	---Creates a new window
 	---@param styles FOXStencil.Window.Styles
