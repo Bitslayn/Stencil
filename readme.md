@@ -1,6 +1,6 @@
 # Installation
 
-## Uploaded
+## Normal
 
 - Download the repository by clicking the green **Code** button and downloading zip
 - Extract and move the Stencil folder you extracted into your avatar
