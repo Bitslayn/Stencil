@@ -88,16 +88,17 @@ end
 ---@param child FOXStencil.Styles.Child
 function class:addChild(child)
 	check.is_container(self.part)
+
+	-- TODO remove type casting after types have been migrated
 	if type(child) == "table" then
 		---@cast child FOXStencil.Styles
 		child = new(child, self)
-	else
-		---@cast child FOXStencil.Layout
-		if child.styles.sizing == nil then
-			child = child:copy()
-		end
+	elseif --[[@cast child FOXStencil.Layout]] child.styles and child.styles.sizing == nil then
+		child = child:copy()
 	end
+
 	child.root:moveTo(self.part)
+	---@cast child FOXStencil.UINode
 	self.children[#self.children + 1] = child
 end
 
