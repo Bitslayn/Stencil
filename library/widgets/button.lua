@@ -89,12 +89,8 @@ return function(lib)
 	---@param styles FOXStencil.Button.Styles
 	---@return FOXStencil.Button
 	return function(styles)
-		if styles.icon and type(styles.icon) ~= "FOXStencil.UIComponent.Icon" then
-			error(string.format(lib.lang.error_expected_other, "FOXStencil.UIComponent.Icon", type(styles.icon)), 2)
-		end
-		if styles.toggle_icon and type(styles.toggle_icon) ~= "FOXStencil.UIComponent.Icon" then
-			error(string.format(lib.lang.error_expected_other, "FOXStencil.UIComponent.Icon", type(styles.toggle_icon)), 2)
-		end
+		lib.check.expect_other(styles.icon, "FOXStencil.UIComponent.Icon")
+		lib.check.expect_other(styles.toggle_icon, "FOXStencil.UIComponent.Icon")
 
 		-- A button's label and icon do not change! These can be built once and reused!
 

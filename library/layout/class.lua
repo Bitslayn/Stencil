@@ -16,8 +16,7 @@ local algorithm = require("./algorithm")
 
 local build_styles = require("./styles")
 
----@type FOXStencil.Lang
-local lang = require("../lang/class")
+local check = require("./check")
 
 ---@alias FOXStencil.Layers.Any FOXStencil.Layers.Border|FOXStencil.Layers.Label|FOXStencil.Layers.Sprite
 local layer_builders = {
@@ -88,7 +87,7 @@ end
 ---@param self FOXStencil.Layout
 ---@param child FOXStencil.Styles.Child
 function class:addChild(child)
-	assert(self.part, lang.error_node_insert_fail)
+	check.node_insert_fail(self.part)
 	if type(child) == "table" then
 		---@cast child FOXStencil.Styles
 		child = new(child, self)

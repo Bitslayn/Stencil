@@ -4,7 +4,7 @@ local lib = {
 	layout = require("./library/layout/class"),
 	screen = require("./library/screen"),
 	element = require("./library/element"),
-	lang = require("./library/lang/class"),
+	check = require("./library/layout/check"),
 }
 
 -- The order of these determines priority...
