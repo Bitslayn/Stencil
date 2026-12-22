@@ -81,14 +81,18 @@ function class:update()
 end
 
 ---@param self FOXStencil.Layout
----@param child any
+---@param child FOXStencil.Styles.Child
 function class:addChild(child)
 	local i = #self.children + 1
 	if type(child) == "FOXStencil.Layout" or type(child) == "FOXStencil.Element" then
-		self.children[i] = child.styles.sizing == nil and child:copy() or child
-		self.children[i].root:moveTo(self.part)
+		if child.styles.sizing == nil then
+			child = child:copy()
+		end
+		child.root:moveTo(self.part)
+		self.children[i] = child
 	else
-		self.children[i] = new(child --[[@as FOXStencil.Styles]], self.part)
+		---@cast child FOXStencil.Styles
+		self.children[i] = new(child, self.part)
 	end
 end
 
