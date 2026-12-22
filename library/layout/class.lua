@@ -16,6 +16,8 @@ local algorithm = require("./algorithm")
 
 local build_styles = require("./styles")
 
+local lang = require("../lang/class")
+
 ---@alias FOXStencil.Layers.Any FOXStencil.Layers.Border|FOXStencil.Layers.Label|FOXStencil.Layers.Sprite
 local layer_builders = {
 	border = require("./layers/border"),
@@ -85,7 +87,7 @@ end
 ---@param self FOXStencil.Layout
 ---@param child FOXStencil.Styles.Child
 function class:addChild(child)
-	assert(self.part, "Failed to add child to a non-container")
+	assert(self.part, lang.node_insert_fail)
 	if type(child) == "FOXStencil.Layout" or type(child) == "FOXStencil.Element" then
 		if child.styles.sizing == nil then
 			child = child:copy()
