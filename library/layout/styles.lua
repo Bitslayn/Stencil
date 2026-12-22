@@ -1,4 +1,7 @@
+---@alias FOXStencil.Styles.Child FOXStencil.Styles|FOXStencil.UINode
+
 ---@class FOXStencil.Styles
+---@field private [integer] FOXStencil.Styles.Child
 ---@field pos Vector2?
 ---@field size Vector2?
 ---@field sizing FOXStencil.Styles.Sizing?
@@ -8,11 +11,12 @@
 ---@field padding Vector4?
 ---@field gap number?
 ---@field justify number?
+---@field shift Vector2?
 ---@field vertical boolean?
 ---@field label FOXStencil.Styles.Label?
 ---@field sprite FOXStencil.Styles.Sprite?
 ---@field border FOXStencil.Styles.Border?
----@field children (FOXStencil.Styles|FOXStencil.Layout|FOXStencil.Element)[]?
+---@field children FOXStencil.Styles.Child[]?
 local default_styles = {
 	pos = vec(0, 0),
 	size = vec(0, 0),

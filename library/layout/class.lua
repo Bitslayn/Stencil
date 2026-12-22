@@ -1,6 +1,8 @@
----@class FOXStencil.Layout: FOXStencil.Layout.Class
+---@class FOXStencil.UINode
+
+---@class FOXStencil.Layout: FOXStencil.Layout.Class, FOXStencil.UINode
 ---@field styles FOXStencil.StylesComponent
----@field children FOXStencil.Layout[]
+---@field children FOXStencil.UINode[]
 ---@field root ModelPart
 ---@field part ModelPart
 ---@field layers table<string, FOXStencil.Layers.Any>
@@ -40,15 +42,14 @@ local function new(styles, parent)
 		__type = "FOXStencil.Layout",
 	}) --[[@as FOXStencil.Layout]]
 
+	-- Automatically add children
+
+	for i = 1, #styles do
+		layout:addChild(styles[i])
+	end
 	if styles.children then
 		for _, child in pairs(styles.children) do
-			local i = #layout.children + 1
-			if type(child) == "FOXStencil.Layout" or type(child) == "FOXStencil.Element" then
-				layout.children[i] = child.styles.sizing == nil and child:copy() or child
-				layout.children[i].root:moveTo(layout.part)
-			else
-				layout.children[i] = new(child --[[@as FOXStencil.Styles]], layout.part)
-			end
+			layout:addChild(child)
 		end
 	end
 
@@ -77,6 +78,18 @@ end
 ---@param self FOXStencil.Layout
 function class:update()
 	algorithm(self)
+end
+
+---@param self FOXStencil.Layout
+---@param child any
+function class:addChild(child)
+	local i = #self.children + 1
+	if type(child) == "FOXStencil.Layout" or type(child) == "FOXStencil.Element" then
+		self.children[i] = child.styles.sizing == nil and child:copy() or child
+		self.children[i].root:moveTo(self.part)
+	else
+		self.children[i] = new(child --[[@as FOXStencil.Styles]], self.part)
+	end
 end
 
 ---@param self FOXStencil.Layout
