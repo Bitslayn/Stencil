@@ -40,6 +40,7 @@ local last_hovered
 local last_pressed
 
 ---@param self FOXStencil.Screen
+---@param state boolean
 function class:press(state)
 	-- A button remains pressed until unpress
 	if state then
@@ -66,9 +67,9 @@ function class:press(state)
 end
 
 ---@param self FOXStencil.Screen
----@param pos Vector2
+---@param pos Vector2?
 function class:hover(pos)
-	local hovered = get_hovered(self, pos)
+	local hovered = pos and get_hovered(self, pos)
 	if hovered == last_hovered then return end
 
 	if last_hovered then
