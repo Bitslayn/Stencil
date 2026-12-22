@@ -35,34 +35,34 @@ local function get_hovered(layout, pos)
 end
 
 ---@type FOXStencil.Element?
-local last_hovered
+local hovered
 ---@type FOXStencil.Element?
-local last_pressed
+local pressed
 
 ---@param self FOXStencil.Screen
 ---@param state boolean
 function class:press(state)
 	-- A button remains pressed until unpress
 	if state then
-		if last_pressed and last_pressed ~= last_hovered then
+		if pressed and pressed ~= hovered then
 			-- Edge case if a press happens twice without an unpress
-			last_pressed.state.press = false
-			last_pressed.state.event_interact(last_pressed, last_pressed.state)
+			pressed.state.press = false
+			pressed.state.event_interact(pressed, pressed.state)
 		end
-		last_pressed = nil
-		if last_hovered then
-			last_pressed = last_hovered
-			last_pressed.state.press = true
-			last_pressed.state.event_interact(last_pressed, last_pressed.state)
+		pressed = nil
+		if hovered then
+			pressed = hovered
+			pressed.state.press = true
+			pressed.state.event_interact(pressed, pressed.state)
 		end
-	elseif last_pressed then
-		last_pressed.state.press = false
-		last_pressed.state.event_interact(last_pressed, last_pressed.state)
+	elseif pressed then
+		pressed.state.press = false
+		pressed.state.event_interact(pressed, pressed.state)
 
-		if last_pressed == last_hovered then
-			last_pressed.state.event_click(last_pressed, last_pressed.state)
+		if pressed == hovered then
+			pressed.state.event_click(pressed, pressed.state)
 		end
-		last_pressed = nil
+		pressed = nil
 	end
 end
 
@@ -70,19 +70,19 @@ end
 ---@param pos Vector2?
 function class:hover(pos)
 	---@diagnostic disable-next-line: param-type-mismatch
-	local hovered = pos and get_hovered(self, pos)
-	if hovered == last_hovered then return end
+	local element = pos and get_hovered(self, pos)
+	if element == hovered then return end
 
-	if last_hovered then
-		last_hovered.state.hover = false
-		last_hovered.state.event_interact(last_hovered, last_hovered.state)
-	end
 	if hovered then
-		hovered.state.hover = true
+		hovered.state.hover = false
 		hovered.state.event_interact(hovered, hovered.state)
 	end
+	if element then
+		element.state.hover = true
+		element.state.event_interact(element, element.state)
+	end
 
-	last_hovered = hovered
+	hovered = element
 end
 
 ---@return FOXStencil.Screen
