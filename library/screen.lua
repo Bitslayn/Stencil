@@ -1,6 +1,6 @@
 ---@class FOXStencil.Screen: FOXStencil.Screen.Class
 ---@field root ModelPart
----@field children FOXStencil.Layout[]
+---@field children FOXStencil.UINode[]
 ---@class FOXStencil.Screen.Class
 local class = {}
 ---@alias FOXStencil.Screen.Builder FOXStencil.Screen.Class|fun(root: ModelPart): FOXStencil.Screen
@@ -14,7 +14,7 @@ function class:addChild(layout)
 	layout.root:moveTo(self.root)
 end
 
----@param layout FOXStencil.Screen|FOXStencil.Layout|FOXStencil.Element
+---@param layout FOXStencil.UINode
 ---@return FOXStencil.Element?
 local function get_hovered(layout, pos)
 	local _pos = pos
@@ -69,6 +69,7 @@ end
 ---@param self FOXStencil.Screen
 ---@param pos Vector2?
 function class:hover(pos)
+	---@diagnostic disable-next-line: param-type-mismatch
 	local hovered = pos and get_hovered(self, pos)
 	if hovered == last_hovered then return end
 
@@ -99,5 +100,5 @@ end
 return setmetatable(class, {
 	__call = function(_, root)
 		return new(root)
-	end
+	end,
 }) --[[@as FOXStencil.Screen.Builder]]
