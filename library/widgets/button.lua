@@ -4,11 +4,11 @@ return function(lib)
 
 	---@class FOXStencil.Button.Styles
 	---@field label string?
-	---@field icon FOXStencil.Layout?
+	---@field icon FOXStencil.UIComponent.Icon?
 	---@field color Vector3|Vector4?
 	---@field toggle boolean?
 	---@field toggle_label string?
-	---@field toggle_icon Texture?
+	---@field toggle_icon FOXStencil.UIComponent.Icon?
 	---@field toggle_color Vector3|Vector4?
 	---@field icon_side "left"|"right"?
 	---@field variant "normal"|"invisible"?
@@ -89,6 +89,13 @@ return function(lib)
 	---@param styles FOXStencil.Button.Styles
 	---@return FOXStencil.Button
 	return function(styles)
+		if styles.icon and type(styles.icon) ~= "FOXStencil.UIComponent.Icon" then
+			error(string.format(lib.lang.error_expected_other, "FOXStencil.UIComponent.Icon", type(styles.icon)), 2)
+		end
+		if styles.toggle_icon and type(styles.toggle_icon) ~= "FOXStencil.UIComponent.Icon" then
+			error(string.format(lib.lang.error_expected_other, "FOXStencil.UIComponent.Icon", type(styles.toggle_icon)), 2)
+		end
+
 		-- A button's label and icon do not change! These can be built once and reused!
 
 		local normal_children = build_children(styles, false)

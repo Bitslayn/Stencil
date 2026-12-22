@@ -4,7 +4,7 @@ return function(lib)
 
 	---@class FOXStencil.Window.Styles
 	---@field title string?
-	---@field icon FOXStencil.Layout?
+	---@field icon FOXStencil.UIComponent.Icon?
 	---@field children (FOXStencil.Layout|FOXStencil.Styles)[]?
 
 	local minimize_button = lib.widgets.button({ label = "⏷", toggle_label = "⏶", toggle_color = lib.theme.colors.text, variant = "invisible", toggle = true })
@@ -16,6 +16,10 @@ return function(lib)
 	---@param styles FOXStencil.Window.Styles
 	---@return FOXStencil.Window.Element
 	return function(styles)
+		if styles.icon and type(styles.icon) ~= "FOXStencil.UIComponent.Icon" then
+			error(string.format(lib.lang.error_expected_other, "FOXStencil.UIComponent.Icon", type(styles.icon)), 2)
+		end
+
 		local toolbar_gutter_icon = lib.layout({
 			sizing = { min = vec(11, 8), max = toolbar_buttons.styles.size },
 			align = vec(0, 0.5),

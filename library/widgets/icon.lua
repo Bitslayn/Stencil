@@ -1,6 +1,7 @@
 ---@param lib FOXStencil
 return function(lib)
-	---@class FOXStencil.Icon: FOXStencil.Layout
+	---@class FOXStencil.UIComponent.Icon: FOXStencil.Layout
+	local class = setmetatable({}, { __index = lib.layout })
 
 	---@class FOXStencil.Icon.Styles
 	---@field texture Texture
@@ -11,7 +12,7 @@ return function(lib)
 	---@field frame_time integer?
 	---@field frame_animator FOXStencil.Icon.FrameAnimator?
 	---@alias FOXStencil.Icon.FrameAnimator fun(texture: Texture, uv_pos: Vector2, uv_size: Vector2, frame_count: integer, frame_time: integer): uv_pixels: Vector2
-	
+
 	local tick = 0
 	function events.world_tick()
 		tick = tick + 1
@@ -51,9 +52,9 @@ return function(lib)
 
 	---Creates a new icon
 	---@param styles FOXStencil.Icon.Styles
-	---@return FOXStencil.Icon
+	---@return FOXStencil.UIComponent.Icon
 	return function(styles)
-		local icon = lib.layout({ size = styles.size or vec(8, 8) }) --[[@as FOXStencil.Icon]]
+		local icon = lib.layout({ size = styles.size or vec(8, 8) })
 
 		local dim = styles.texture:getDimensions()
 		local sprite = icon.part:newSprite("sprite")
@@ -66,6 +67,9 @@ return function(lib)
 			icon.part:newPart("stencil$animator").midRender = build_animator(sprite, styles)
 		end
 
-		return icon
+		return setmetatable(icon, {
+			__index = class,
+			__type = "FOXStencil.UIComponent.Icon",
+		}) --[[@as FOXStencil.UIComponent.Icon]]
 	end
 end
