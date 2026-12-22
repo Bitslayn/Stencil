@@ -88,14 +88,15 @@ end
 ---@param self FOXStencil.Layout
 ---@param child FOXStencil.Styles.Child
 function class:addChild(child)
-	assert(self.part, lang.node_insert_fail)
-	if type(child) == "FOXStencil.Layout" or type(child) == "FOXStencil.Element" then
+	assert(self.part, lang.error_node_insert_fail)
+	if type(child) == "table" then
+		---@cast child FOXStencil.Styles
+		child = new(child, self)
+	else
+		---@cast child FOXStencil.Layout
 		if child.styles.sizing == nil then
 			child = child:copy()
 		end
-	else
-		---@cast child FOXStencil.Styles
-		child = new(child, self)
 	end
 	child.root:moveTo(self.part)
 	self.children[#self.children + 1] = child
@@ -110,7 +111,7 @@ function class:copy()
 		root = self.root:copy("root"),
 	}, {
 		__index = self,
-		__type = "FOXStencil.Layout",
+		__type = type(self),
 	}) --[[@as FOXStencil.Layout]]
 
 	return layout

@@ -62,7 +62,7 @@ function class:copy()
 		state = setmetatable({}, { __index = self.state }),
 	}, {
 		__index = class,
-		__type = "FOXStencil.Element",
+		__type = type(self),
 	}) --[[@as FOXStencil.Element]]
 
 	return element
