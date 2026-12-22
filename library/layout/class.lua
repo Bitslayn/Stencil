@@ -2,10 +2,11 @@
 
 ---@class FOXStencil.Layout: FOXStencil.Layout.Class, FOXStencil.UINode
 ---@field styles FOXStencil.StylesComponent
+---@field parent FOXStencil.UINode?
 ---@field children FOXStencil.UINode[]
----@field root ModelPart
----@field part ModelPart
----@field layers table<string, FOXStencil.Layers.Any>
+---@field root ModelPart A pivot that can be transformed and duplicated. Unique to each node
+---@field part ModelPart? A part that contains all layers of the source node
+---@field layers table<string, FOXStencil.Layers.Any>?
 ---@field dirty boolean?
 ---@class FOXStencil.Layout.Class
 local class = {}
@@ -24,14 +25,15 @@ local layer_builders = {
 
 ---Creates a new layout with the given styles
 ---@param styles FOXStencil.Styles
----@param parent ModelPart?
+---@param parent FOXStencil.UINode?
 ---@return FOXStencil.Layout
 local function new(styles, parent)
-	local root = parent and parent:newPart("root") or models:newPart("root"):remove()
+	local root = models:newPart("root"):remove()
 	local part = root:newPart("part")
 
 	local layout = setmetatable({
 		styles = build_styles(styles),
+		parent = parent,
 		children = {},
 		root = root,
 		part = part,
@@ -83,17 +85,17 @@ end
 ---@param self FOXStencil.Layout
 ---@param child FOXStencil.Styles.Child
 function class:addChild(child)
-	local i = #self.children + 1
+	assert(self.part, "Failed to add child to a non-container")
 	if type(child) == "FOXStencil.Layout" or type(child) == "FOXStencil.Element" then
 		if child.styles.sizing == nil then
 			child = child:copy()
 		end
-		child.root:moveTo(self.part)
-		self.children[i] = child
 	else
 		---@cast child FOXStencil.Styles
-		self.children[i] = new(child, self.part)
+		child = new(child, self)
 	end
+	child.root:moveTo(self.part)
+	self.children[#self.children + 1] = child
 end
 
 ---@param self FOXStencil.Layout
@@ -109,6 +111,13 @@ function class:copy()
 	}) --[[@as FOXStencil.Layout]]
 
 	return layout
+end
+
+---Removes this node from its parent
+---@param self FOXStencil.Layout
+function class:remove()
+	self.root:remove()
+	self.parent = nil
 end
 
 return setmetatable(class, {
