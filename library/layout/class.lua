@@ -87,7 +87,7 @@ end
 ---@param self FOXStencil.Layout
 ---@param child FOXStencil.Styles.Child
 function class:addChild(child)
-	check.node_insert_fail(self.part)
+	check.is_container(self.part)
 	if type(child) == "table" then
 		---@cast child FOXStencil.Styles
 		child = new(child, self)
