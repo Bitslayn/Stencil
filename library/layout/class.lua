@@ -16,6 +16,7 @@ local algorithm = require("./algorithm")
 
 local build_styles = require("./styles")
 
+---@type FOXStencil.Lang
 local lang = require("../lang/class")
 
 ---@alias FOXStencil.Layers.Any FOXStencil.Layers.Border|FOXStencil.Layers.Label|FOXStencil.Layers.Sprite

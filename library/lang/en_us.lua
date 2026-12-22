@@ -1,4 +1,5 @@
 ---@type FOXStencil.Lang
 return {
-	node_insert_fail = "Failed to add child to a non-container",
+	error_expected_other = "%s expected, found %s",
+	error_node_insert_fail = "Failed to add child to a non-container",
 }
