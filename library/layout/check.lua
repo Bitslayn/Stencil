@@ -7,6 +7,7 @@ local lang = {
 	is_container = "Failed to add child to a non-container",
 }
 
+---Given any object and the expected type, throws if there's a type mismatch
 ---@param a any
 ---@param b string
 function check.expect_type(a, b)
@@ -14,6 +15,7 @@ function check.expect_type(a, b)
 	error(lang.expect_other:format(type(a), b), 2)
 end
 
+---Given any object, throws if `nil`
 ---@param a any
 function check.is_container(a)
 	if a then return end
