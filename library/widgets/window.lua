@@ -1,11 +1,12 @@
 ---@param lib FOXStencil
 return function(lib)
-	---@class FOXStencil.Window.Element: FOXStencil.Element
+	---@class FOXStencil.UIWindow: FOXStencil.UIComponent
+	local class = setmetatable({}, { __index = lib.layout })
 
-	---@class FOXStencil.Window.Styles
+	---@class FOXStencil.UIWindow.Styles
 	---@field title string?
-	---@field icon FOXStencil.UIComponent.Icon?
-	---@field children (FOXStencil.Layout|FOXStencil.Styles)[]?
+	---@field icon FOXStencil.UIIcon?
+	---@field children FOXStencil.UINode.Styles.Child[]?
 
 	local minimize_button = lib.widgets.button({ label = "⏷", toggle_label = "⏶", toggle_color = lib.theme.colors.text, variant = "invisible", toggle = true })
 	local close_button = lib.widgets.button({ label = "x", variant = "invisible" })
@@ -13,10 +14,10 @@ return function(lib)
 	toolbar_buttons:update()
 
 	---Creates a new window
-	---@param styles FOXStencil.Window.Styles
-	---@return FOXStencil.Window.Element
+	---@param styles FOXStencil.UIWindow.Styles
+	---@return FOXStencil.UIWindow
 	return function(styles)
-		lib.check.expect_type(styles.icon, "FOXStencil.UIComponent.Icon")
+		lib.check.expect_type(styles.icon, "FOXStencil.UIIcon")
 
 		local toolbar_gutter_icon = lib.layout({
 			sizing = { min = vec(11, 8), max = toolbar_buttons.styles.size },
@@ -59,13 +60,16 @@ return function(lib)
 			},
 		})
 
-		local element = lib.element() --[[@as FOXStencil.Window.Element]]
+		local element = lib.element()
 		element:setLayout(window)
 
 		function element.state.event_interact(elem, state) end
 
 		function element.state.event_click(elem) end
 
-		return element
+		return setmetatable(element, {
+			__index = class,
+			__type = "FOXStencil.UIWindow",
+		}) --[[@as FOXStencil.UIWindow]]
 	end
 end

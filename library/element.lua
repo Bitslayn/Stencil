@@ -14,13 +14,13 @@ Flexible:
 All other layouts behave like normal. They cannot be copied as that just complicates things. This also means that layouts are mutable.
 ]]
 
----@class FOXStencil.Element: FOXStencil.Element.Class, FOXStencil.Layout
+---@class FOXStencil.UIComponent: FOXStencil.UIComponent.Class, FOXStencil.UINode
 ---@field state table
----@class FOXStencil.Element.Class
+---@class FOXStencil.UIComponent.Class
 local class = {}
----@alias FOXStencil.Element.Builder FOXStencil.Element.Class|fun(root: ModelPart?): FOXStencil.Element
+---@alias FOXStencil.UIComponent.Builder FOXStencil.UIComponent.Class|fun(root: ModelPart?): FOXStencil.UIComponent
 
----@return FOXStencil.Element
+---@return FOXStencil.UIComponent
 ---@nodiscard
 local function new()
 	local root = models:newPart("root"):remove()
@@ -31,12 +31,12 @@ local function new()
 		state = {},
 	}, {
 		__index = class,
-		__type = "FOXStencil.Element",
-	}) --[[@as FOXStencil.Element]]
+		__type = "FOXStencil.UIComponent",
+	}) --[[@as FOXStencil.UIComponent]]
 end
 
----@param self FOXStencil.Element
----@param layout FOXStencil.Layout
+---@param self FOXStencil.UIComponent
+---@param layout FOXStencil.UIElement
 function class:setLayout(layout)
 	local element = self
 	layout:update()
@@ -48,8 +48,8 @@ function class:setLayout(layout)
 	element.part = layout.root:copy("part"):moveTo(element.root)
 end
 
----@param self FOXStencil.Element
----@return FOXStencil.Element
+---@param self FOXStencil.UIComponent
+---@return FOXStencil.UIComponent
 ---@nodiscard
 function class:copy()
 	local root = models:newPart("root"):remove()
@@ -63,7 +63,7 @@ function class:copy()
 	}, {
 		__index = class,
 		__type = type(self),
-	}) --[[@as FOXStencil.Element]]
+	}) --[[@as FOXStencil.UIComponent]]
 
 	return element
 end
@@ -73,4 +73,4 @@ return setmetatable(class, {
 	__call = function(_)
 		return new()
 	end,
-}) --[[@as FOXStencil.Element.Builder]]
+}) --[[@as FOXStencil.UIComponent.Builder]]

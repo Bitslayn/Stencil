@@ -1,15 +1,16 @@
 ---@param lib FOXStencil
 return function(lib)
-	---@class FOXStencil.Button: FOXStencil.Element
+	---@class FOXStencil.UIButton: FOXStencil.UIComponent
+	local class = setmetatable({}, { __index = lib.layout })
 
-	---@class FOXStencil.Button.Styles
+	---@class FOXStencil.UIButton.Styles
 	---@field label string?
-	---@field icon FOXStencil.UIComponent.Icon?
+	---@field icon FOXStencil.UIIcon?
 	---@field color Vector3|Vector4?
 	---@field size Vector2?
 	---@field toggle boolean?
 	---@field toggle_label string?
-	---@field toggle_icon FOXStencil.UIComponent.Icon?
+	---@field toggle_icon FOXStencil.UIIcon?
 	---@field toggle_color Vector3|Vector4?
 	---@field icon_side "left"|"right"?
 	---@field variant "normal"|"invisible"?
@@ -17,19 +18,19 @@ return function(lib)
 	-- The layout builders are used to build the layout for when a button is hovered, pressed down, or both!
 	-- The variant offers some deeper customization on the appearance.
 
-	---@type table<string, fun(styles, children, press, hover, toggle): FOXStencil.Layout>
+	---@type table<string, fun(styles, children, press, hover, toggle): FOXStencil.UIElement>
 	local variants = setmetatable({}, {
 		__index = function(_, k)
 			error("Unknown variant '" .. k .. "'", 3)
 		end,
 	})
 
-	---@param styles FOXStencil.Button.Styles
-	---@param children FOXStencil.Layout[]
+	---@param styles FOXStencil.UIButton.Styles
+	---@param children FOXStencil.UIElement[]
 	---@param press boolean
 	---@param hover boolean
 	---@param toggle boolean
-	---@return FOXStencil.Layout
+	---@return FOXStencil.UIElement
 	---@nodiscard
 	function variants.normal(styles, children, press, hover, toggle)
 		local color = toggle and (styles.toggle_color or lib.theme.colors.accent) or styles.color or lib.theme.colors.body
@@ -46,12 +47,12 @@ return function(lib)
 		})
 	end
 
-	---@param styles FOXStencil.Button.Styles
-	---@param children FOXStencil.Layout[]
+	---@param styles FOXStencil.UIButton.Styles
+	---@param children FOXStencil.UIElement[]
 	---@param hover boolean
 	---@param press boolean
 	---@param toggle boolean
-	---@return FOXStencil.Layout
+	---@return FOXStencil.UIElement
 	---@nodiscard
 	function variants.invisible(styles, children, press, hover, toggle)
 		local color = toggle and (styles.toggle_color or lib.theme.colors.accent) or styles.color or lib.theme.colors.text
@@ -71,9 +72,9 @@ return function(lib)
 		})
 	end
 
-	---@param styles FOXStencil.Button.Styles
+	---@param styles FOXStencil.UIButton.Styles
 	---@param toggle boolean
-	---@return FOXStencil.Layout[]
+	---@return FOXStencil.UIElement[]
 	---@nodiscard
 	local function build_children(styles, toggle)
 		local label = toggle and styles.toggle_label or styles.label
@@ -87,11 +88,11 @@ return function(lib)
 	end
 
 	---Creates a new button. Buttons can be colored, have a label and icon.
-	---@param styles FOXStencil.Button.Styles
-	---@return FOXStencil.Button
+	---@param styles FOXStencil.UIButton.Styles
+	---@return FOXStencil.UIButton
 	return function(styles)
-		lib.check.expect_type(styles.icon, "FOXStencil.UIComponent.Icon")
-		lib.check.expect_type(styles.toggle_icon, "FOXStencil.UIComponent.Icon")
+		lib.check.expect_type(styles.icon, "FOXStencil.UIIcon")
+		lib.check.expect_type(styles.toggle_icon, "FOXStencil.UIIcon")
 
 		-- A button's label and icon do not change! These can be built once and reused!
 
@@ -114,7 +115,7 @@ return function(lib)
 
 		-- An element is created for the button that controls its appearance based on user input!
 
-		local element = lib.element() --[[@as FOXStencil.Button]]
+		local element = lib.element()
 		element:setLayout(layouts[0])
 
 		function element.state.event_interact(elem, state)
@@ -142,6 +143,9 @@ return function(lib)
 			end
 		end
 
-		return element
+		return setmetatable(element, {
+			__index = class,
+			__type = "FOXStencil.UIButton",
+		}) --[[@as FOXStencil.UIButton]]
 	end
 end

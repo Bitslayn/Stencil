@@ -6,7 +6,7 @@ local class = {}
 ---@alias FOXStencil.Screen.Builder FOXStencil.Screen.Class|fun(root: ModelPart): FOXStencil.Screen
 
 ---@param self FOXStencil.Screen
----@param layout FOXStencil.Layout|FOXStencil.Element
+---@param layout FOXStencil.UINode|FOXStencil.UIComponent
 function class:addChild(layout)
 	layout:update()
 	layout = layout:copy()
@@ -15,7 +15,7 @@ function class:addChild(layout)
 end
 
 ---@param layout FOXStencil.UINode
----@return FOXStencil.Element?
+---@return FOXStencil.UIComponent?
 local function get_hovered(layout, pos)
 	local _pos = pos
 
@@ -34,9 +34,9 @@ local function get_hovered(layout, pos)
 	end
 end
 
----@type FOXStencil.Element?
+---@type FOXStencil.UIComponent?
 local hovered
----@type FOXStencil.Element?
+---@type FOXStencil.UIComponent?
 local pressed
 
 ---@param self FOXStencil.Screen

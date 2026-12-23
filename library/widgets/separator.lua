@@ -1,15 +1,15 @@
 ---@param lib FOXStencil
 return function(lib)
-	---@class FOXStencil.Separator: FOXStencil.Layout
+	---@class FOXStencil.UISeparator: FOXStencil.UIElement
 
-	---@class FOXStencil.Separator.Styles
+	---@class FOXStencil.UISeparator.Styles
 	---@field label string?
 
 	---Creates a new separator
-	---@param styles FOXStencil.Separator.Styles
-	---@return FOXStencil.Separator
+	---@param styles FOXStencil.UISeparator.Styles
+	---@return FOXStencil.UISeparator
 	return function(styles)
-		---@type FOXStencil.Styles
+		---@type FOXStencil.UINode.Styles
 		local gutter = {
 			sizing = { min = vec(5, 1), max = vec(math.huge, 1) },
 			color = lib.theme.colors.text,
@@ -32,8 +32,11 @@ return function(lib)
 				},
 				styles.label and gutter,
 			},
-		}) --[[@as FOXStencil.Separator]]
+		})
 
-		return separator
+		return setmetatable(separator, {
+			__index = lib.layout,
+			__type = "FOXStencil.UISeparator",
+		}) --[[@as FOXStencil.UISeparator]]
 	end
 end

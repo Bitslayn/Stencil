@@ -1,16 +1,15 @@
----@class FOXStencil.UINode
-
----@class FOXStencil.Layout: FOXStencil.Layout.Class, FOXStencil.UINode
----@field styles FOXStencil.StylesComponent
+---@class FOXStencil.UIElement: FOXStencil.UINode
+---@class FOXStencil.UINode: FOXStencil.UINode.Class
+---@field styles FOXStencil.UINode.StylesComponent
 ---@field parent FOXStencil.UINode?
 ---@field children FOXStencil.UINode[]
 ---@field root ModelPart A pivot that can be transformed and duplicated. Unique to each node
 ---@field part ModelPart? A part that contains all layers of the source node
 ---@field layers table<string, FOXStencil.Layers.Any>?
 ---@field dirty boolean?
----@class FOXStencil.Layout.Class
+---@class FOXStencil.UINode.Class
 local class = {}
----@alias FOXStencil.Layout.Builder FOXStencil.Layout.Class|fun(styles: FOXStencil.Styles): FOXStencil.Layout
+---@alias FOXStencil.UINode.Builder FOXStencil.UINode.Class|fun(styles: FOXStencil.UINode.Styles): FOXStencil.UIElement
 
 local algorithm = require("./algorithm")
 
@@ -26,9 +25,9 @@ local layer_builders = {
 }
 
 ---Creates a new layout with the given styles
----@param styles FOXStencil.Styles
+---@param styles FOXStencil.UINode.Styles
 ---@param parent FOXStencil.UINode?
----@return FOXStencil.Layout
+---@return FOXStencil.UIElement
 local function new(styles, parent)
 	local root = models:newPart("root"):remove()
 	local part = root:newPart("part")
@@ -43,8 +42,8 @@ local function new(styles, parent)
 		dirty = true,
 	}, {
 		__index = class,
-		__type = "FOXStencil.Layout",
-	}) --[[@as FOXStencil.Layout]]
+		__type = "FOXStencil.UINode",
+	}) --[[@as FOXStencil.UIElement]]
 
 	-- Automatically add children
 
@@ -61,7 +60,7 @@ local function new(styles, parent)
 end
 
 ---Redraws this layout's appearance
----@param self FOXStencil.Layout
+---@param self FOXStencil.UINode
 function class:draw()
 	self.root:pos(-self.styles.pos:augmented())
 
@@ -79,31 +78,31 @@ function class:draw()
 end
 
 ---Runs the layout algorithm
----@param self FOXStencil.Layout
+---@param self FOXStencil.UINode
 function class:update()
 	algorithm(self)
 end
 
----@param self FOXStencil.Layout
----@param child FOXStencil.Styles.Child
+---@param self FOXStencil.UINode
+---@param child FOXStencil.UINode.Styles.Child
 function class:addChild(child)
 	check.is_container(self.part)
 
 	-- TODO remove type casting after types have been migrated
 	if type(child) == "table" then
-		---@cast child FOXStencil.Styles
+		---@cast child FOXStencil.UINode.Styles
 		child = new(child, self)
-	elseif --[[@cast child FOXStencil.Layout]] child.styles and child.styles.sizing == nil then
+	elseif --[[@cast child FOXStencil.UINode]] child.styles and child.styles.sizing == nil then
 		child = child:copy()
 	end
 
 	child.root:moveTo(self.part)
-	---@cast child FOXStencil.UINode
+	---@cast child FOXStencil.UIComponent
 	self.children[#self.children + 1] = child
 end
 
----@param self FOXStencil.Layout
----@return FOXStencil.Layout
+---@param self FOXStencil.UINode
+---@return FOXStencil.UINode
 ---@nodiscard
 function class:copy()
 	local layout = setmetatable({
@@ -112,13 +111,13 @@ function class:copy()
 	}, {
 		__index = self,
 		__type = type(self),
-	}) --[[@as FOXStencil.Layout]]
+	}) --[[@as FOXStencil.UIComponent]]
 
 	return layout
 end
 
 ---Removes this node from its parent
----@param self FOXStencil.Layout
+---@param self FOXStencil.UINode
 function class:remove()
 	self.root:remove()
 	self.parent = nil
@@ -128,4 +127,4 @@ return setmetatable(class, {
 	__call = function(_, styles)
 		return new(styles)
 	end,
-}) --[[@as FOXStencil.Layout.Builder]]
+}) --[[@as FOXStencil.UINode.Builder]]

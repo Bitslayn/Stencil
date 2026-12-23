@@ -1,24 +1,23 @@
 ---@param lib FOXStencil
 return function(lib)
-	---@class FOXStencil.UIComponent.Icon: FOXStencil.Layout
-	local class = setmetatable({}, { __index = lib.layout })
+	---@class FOXStencil.UIIcon: FOXStencil.UIElement
 
-	---@class FOXStencil.Icon.Styles
+	---@class FOXStencil.UIIcon.Styles
 	---@field texture Texture
 	---@field size Vector2?
 	---@field uv_pos Vector2?
 	---@field uv_size Vector2?
 	---@field frame_count integer?
 	---@field frame_time integer?
-	---@field frame_animator FOXStencil.Icon.FrameAnimator?
-	---@alias FOXStencil.Icon.FrameAnimator fun(texture: Texture, uv_pos: Vector2, uv_size: Vector2, frame_count: integer, frame_time: integer): uv_pixels: Vector2
+	---@field frame_animator FOXStencil.UIIcon.FrameAnimator?
+	---@alias FOXStencil.UIIcon.FrameAnimator fun(texture: Texture, uv_pos: Vector2, uv_size: Vector2, frame_count: integer, frame_time: integer): uv_pixels: Vector2
 
 	local tick = 0
 	function events.world_tick()
 		tick = tick + 1
 	end
 
-	---@type FOXStencil.Icon.FrameAnimator
+	---@type FOXStencil.UIIcon.FrameAnimator
 	local function wrap_animator(texture, uv_pos, uv_size, frame_count, frame_time)
 		local frame = math.floor((tick / frame_time) % frame_count)
 
@@ -30,7 +29,7 @@ return function(lib)
 
 	---Builds and returns a render function that animates the sprite
 	---@param sprite SpriteTask
-	---@param styles FOXStencil.Icon.Styles
+	---@param styles FOXStencil.UIIcon.Styles
 	---@return function
 	---@nodiscard
 	local function build_animator(sprite, styles)
@@ -51,8 +50,8 @@ return function(lib)
 	end
 
 	---Creates a new icon
-	---@param styles FOXStencil.Icon.Styles
-	---@return FOXStencil.UIComponent.Icon
+	---@param styles FOXStencil.UIIcon.Styles
+	---@return FOXStencil.UIIcon
 	return function(styles)
 		local icon = lib.layout({ size = styles.size or vec(8, 8) })
 
@@ -68,8 +67,8 @@ return function(lib)
 		end
 
 		return setmetatable(icon, {
-			__index = class,
-			__type = "FOXStencil.UIComponent.Icon",
-		}) --[[@as FOXStencil.UIComponent.Icon]]
+			__index = lib.layout,
+			__type = "FOXStencil.UIIcon",
+		}) --[[@as FOXStencil.UIIcon]]
 	end
 end

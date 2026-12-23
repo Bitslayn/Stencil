@@ -1,3 +1,17 @@
+# Types
+
+```
+UINode > UIElement > UIComponent
+				\			\
+				UIIcon		UIButton
+```
+
+UI prefix denotes type of UIElement
+
+- FOXStencil.UINode: The smallest element that makes up a layout
+- FOXStencil.UIElement: Any unspecified chain of nodes
+- FOXStencil.UIComponent: Signifies any element that has been built AND has special properties
+
 # Overview
 
 The goal is to allow baking and reusing elements.

@@ -1,15 +1,16 @@
 ---@param lib FOXStencil
 return function(lib)
-	---@class FOXStencil.Checkbox: FOXStencil.Element
+	---@class FOXStencil.UICheckbox: FOXStencil.UIComponent
+	local class = setmetatable({}, { __index = lib.layout })
 
-	---@class FOXStencil.Checkbox.Styles
+	---@class FOXStencil.UICheckbox.Styles
 	---@field label string?
 	---@field color Vector3|Vector4?
 
-	---@param styles FOXStencil.Checkbox.Styles
+	---@param styles FOXStencil.UICheckbox.Styles
 	---@param hover boolean
 	---@param toggled boolean
-	---@return FOXStencil.Layout
+	---@return FOXStencil.UIElement
 	local function normal(styles, hover, toggled)
 		local color = styles.color or lib.theme.colors.body
 		return lib.layout({
@@ -38,15 +39,15 @@ return function(lib)
 		})
 	end
 
-	---@param styles FOXStencil.Checkbox.Styles
-	---@return FOXStencil.Checkbox
+	---@param styles FOXStencil.UICheckbox.Styles
+	---@return FOXStencil.UICheckbox
 	return function(styles)
 		local checkbox = normal(styles, false, false)
 		local checkbox_check = normal(styles, false, true)
 		local checkbox_hover = normal(styles, true, false)
 		local checkbox_hover_check = normal(styles, true, true)
 
-		local element = lib.element() --[[@as FOXStencil.Checkbox]]
+		local element = lib.element()
 		element:setLayout(checkbox)
 
 		local layouts = {
@@ -67,6 +68,9 @@ return function(lib)
 			elem:setLayout(layouts[id])
 		end
 
-		return element
+		return setmetatable(element, {
+			__index = class,
+			__type = "FOXStencil.UICheckbox",
+		}) --[[@as FOXStencil.UICheckbox]]
 	end
 end
