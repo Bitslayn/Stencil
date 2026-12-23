@@ -6,6 +6,7 @@ return function(lib)
 	---@field label string?
 	---@field icon FOXStencil.UIComponent.Icon?
 	---@field color Vector3|Vector4?
+	---@field size Vector2?
 	---@field toggle boolean?
 	---@field toggle_label string?
 	---@field toggle_icon FOXStencil.UIComponent.Icon?
@@ -34,7 +35,7 @@ return function(lib)
 		local color = toggle and (styles.toggle_color or lib.theme.colors.accent) or styles.color or lib.theme.colors.body
 
 		return lib.layout({
-			size = vec(9, 9),
+			size = styles.size or vec(9, 9),
 			color = math.lerp(color, 1, hover and 0.25 or 0) --[[@as Vector3]],
 			sprite = press and lib.theme.slices.normal or lib.theme.slices.raised,
 			padding = vec(3, 3, 3, 3),
@@ -56,7 +57,7 @@ return function(lib)
 		local color = toggle and (styles.toggle_color or lib.theme.colors.accent) or styles.color or lib.theme.colors.text
 
 		return lib.layout({
-			size = vec(9, 9),
+			size = styles.size or vec(9, 9),
 			color = color,
 			border = hover and {
 				weight = vec(1, 1, 1, 1),
