@@ -34,11 +34,10 @@ If you want annotations:
 
 ## Checklist
 
-- [ ] Finalize element classes
+- [x] Get monolayouts working
+- [x] Get polylayouts working
+- [ ] Develop elements class
 - [ ] Write all element builders
-
-- [ ] Write interaction logic
-- - [ ] Add clicking and dragging
 
 - [ ] Write wiki and docs
 - [ ] Release
