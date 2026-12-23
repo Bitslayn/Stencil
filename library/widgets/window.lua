@@ -16,9 +16,7 @@ return function(lib)
 	---@param styles FOXStencil.Window.Styles
 	---@return FOXStencil.Window.Element
 	return function(styles)
-		if styles.icon and type(styles.icon) ~= "FOXStencil.UIComponent.Icon" then
-			error(string.format(lib.lang.error_expected_other, "FOXStencil.UIComponent.Icon", type(styles.icon)), 2)
-		end
+		lib.check.expect_type(styles.icon, "FOXStencil.UIComponent.Icon")
 
 		local toolbar_gutter_icon = lib.layout({
 			sizing = { min = vec(11, 8), max = toolbar_buttons.styles.size },
