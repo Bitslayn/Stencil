@@ -3,11 +3,10 @@
 
 ---@class FOXStencil
 local lib = {
-	theme = require("./library/theme"),
-	layout = require("./library/layout/class"),
+	theme = require("./assets/theme"),
+	layout = require("./library/layout"),
 	screen = require("./library/screen"),
 	element = require("./library/element"),
-	check = require("./library/layout/check"),
 }
 
 -- The order of these determines priority...
@@ -15,11 +14,11 @@ local lib = {
 
 lib.widgets = {}
 
-lib.widgets.button = require("./library/widgets/button")(lib)
+lib.widgets.button = require("./assets/widgets/button")(lib)
 
-lib.widgets.icon = require("./library/widgets/icon")(lib)
-lib.widgets.checkbox = require("./library/widgets/checkbox")(lib)
-lib.widgets.separator = require("./library/widgets/separator")(lib)
-lib.widgets.window = require("./library/widgets/window")(lib)
+lib.widgets.icon = require("./assets/widgets/icon")(lib)
+lib.widgets.checkbox = require("./assets/widgets/checkbox")(lib)
+lib.widgets.separator = require("./assets/widgets/separator")(lib)
+lib.widgets.window = require("./assets/widgets/window")(lib)
 
 return lib

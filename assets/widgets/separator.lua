@@ -14,7 +14,6 @@ return function(lib)
 			sizing = { min = vec(5, 1), max = vec(math.huge, 1) },
 			color = lib.theme.colors.text,
 			sprite = {
-				texture = lib.theme.blank_texture,
 				uv_size = vec(1, 1),
 			},
 		}

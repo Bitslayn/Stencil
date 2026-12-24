@@ -5,6 +5,8 @@
 local obj = {}
 obj.__index = obj
 
+local core = require("../core")
+
 ---Updates the current outline
 function obj:draw()
 	local styles = self.layout.styles
@@ -38,9 +40,6 @@ function obj:draw()
 	end
 end
 
----@type FOXStencil.Theme
-local theme = require("../../theme")
-
 ---Creates an empty outline that can be stylized later
 ---@param layout FOXStencil.UILayout
 ---@return FOXStencil.Layers.Border
@@ -53,7 +52,7 @@ return function(layout)
 
 	for i = 1, 4 do
 		self.line[i] = self.root:newSprite("outline-" .. i)
-			:texture(theme.blank_texture, 1, 1)
+			:texture(core.blank_texture, 1, 1)
 			:renderType("CUTOUT_EMISSIVE_SOLID")
 	end
 

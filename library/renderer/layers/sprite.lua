@@ -5,19 +5,17 @@
 local obj = {}
 obj.__index = obj
 
+local core = require("../core")
+
 ---Updates the current sprite
 function obj:draw()
 	local styles = self.layout.styles
 	local sprite = styles.sprite
 
-	local visible = sprite and sprite.texture ~= nil
-	self.root:visible(visible)
-
-	if not visible then return end
-
 	---@cast sprite FOXStencil.UILayout.Styles.Sprite
 
-	local dim = sprite.texture:getDimensions()
+	local texture = sprite.texture or core.blank_texture
+	local dim = texture:getDimensions()
 
 	local t, r, b, l = sprite.slice:unpack()
 	local atlas_w, atlas_h = sprite.uv_size:unpack()
@@ -54,16 +52,13 @@ function obj:draw()
 				:scale(e_model_w[x], e_model_h[y])
 				:visible(0 < e_atlas_w[x] and 0 < e_atlas_h[y])
 
-				:texture(sprite.texture)
+				:texture(texture)
 				:dimensions(dim * 1000)
 
 				:color(styles.color)
 		end
 	end
 end
-
----@type FOXStencil.Theme
-local theme = require("../../theme")
 
 ---Creates an empty slice that can be stylized later
 ---@param layout FOXStencil.UILayout
@@ -79,7 +74,7 @@ return function(layout)
 		self.cell[y] = {}
 		for x = 1, 3 do
 			self.cell[y][x] = self.root:newSprite("slice-" .. x .. y)
-				:texture(theme.blank_texture, 1, 1)
+				:texture(core.blank_texture, 1, 1)
 				:size(1, 1)
 				:renderType("CUTOUT_EMISSIVE_SOLID")
 		end

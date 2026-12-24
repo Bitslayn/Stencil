@@ -14,13 +14,11 @@ local algorithm = require("./algorithm")
 
 local build_styles = require("./styles")
 
-local check = require("./check")
-
 ---@alias FOXStencil.Layers.Any FOXStencil.Layers.Border|FOXStencil.Layers.Label|FOXStencil.Layers.Sprite
 local layer_builders = {
-	border = require("./layers/border"),
-	label = require("./layers/label"),
-	sprite = require("./layers/sprite"),
+	border = require("./renderer/layers/border"),
+	label = require("./renderer/layers/label"),
+	sprite = require("./renderer/layers/sprite"),
 }
 
 ---Creates a new layout with the given styles
@@ -85,7 +83,7 @@ end
 ---@param self FOXStencil.UILayout
 ---@param child FOXStencil.UILayout|FOXStencil.UILayout.Styles
 function class:addChild(child)
-	check.is_container(self.part)
+	-- check.is_container(self.part)
 
 	if type(child) == "table" then
 		---@cast child FOXStencil.UILayout.Styles
