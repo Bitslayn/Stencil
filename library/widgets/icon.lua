@@ -1,6 +1,6 @@
 ---@param lib FOXStencil
 return function(lib)
-	---@class FOXStencil.UIIcon: FOXStencil.UIElement
+	---@class FOXStencil.UIIcon: FOXStencil.UILayout
 
 	---@class FOXStencil.UIIcon.Styles
 	---@field texture Texture

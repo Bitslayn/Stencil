@@ -1,31 +1,31 @@
----@param node FOXStencil.UINode
-local function restore(node)
-	node.styles:mutate(false)
+---@param layout FOXStencil.UILayout
+local function restore(layout)
+	layout.styles:mutate(false)
 
-	if not node.dirty then return end
-	node.styles:restore()
+	if not layout.dirty then return end
+	layout.styles:restore()
 
-	for i = 1, #node.children do
-		restore(node.children[i])
+	for i = 1, #layout.children do
+		restore(layout.children[i])
 	end
 end
 
----@param node FOXStencil.UINode
-local function draw(node)
-	node.root:pos(-node.styles.pos:augmented())
-	node.styles:mutate(true)
+---@param layout FOXStencil.UILayout
+local function draw(layout)
+	layout.root:pos(-layout.styles.pos:augmented())
+	layout.styles:mutate(true)
 
-	if not node.dirty then return end
-	node:draw()
+	if not layout.dirty then return end
+	layout:draw()
 
-	node.dirty = false
+	layout.dirty = false
 
-	for i = 1, #node.children do
-		draw(node.children[i])
+	for i = 1, #layout.children do
+		draw(layout.children[i])
 	end
 end
 
----@param styles FOXStencil.UINode.Styles
+---@param styles FOXStencil.UILayout.Styles
 ---@return integer, integer
 local function rotate(styles)
 	local dir = styles.vertical and 2 or 1
@@ -35,7 +35,7 @@ local function rotate(styles)
 	return a, b
 end
 
----@param styles FOXStencil.UINode.Styles
+---@param styles FOXStencil.UILayout.Styles
 ---@return [([number, number]), [number, number]]
 local function pad(styles)
 	return {
@@ -45,11 +45,11 @@ local function pad(styles)
 end
 
 ---Recursively calculates size of all children
----@param node FOXStencil.UINode
+---@param layout FOXStencil.UILayout
 ---@param axis integer
-local function layout_size(node, axis)
-	if not node.dirty then return end
-	local styles = node.styles
+local function layout_size(layout, axis)
+	if not layout.dirty then return end
+	local styles = layout.styles
 	local a, b = rotate(styles)
 	local p = pad(styles)
 
@@ -64,9 +64,9 @@ local function layout_size(node, axis)
 	-- Fit children
 
 	local size = 0
-	for i = 1, #node.children do
-		local child = node.children[i].styles
-		layout_size(node.children[i], axis)
+	for i = 1, #layout.children do
+		local child = layout.children[i].styles
+		layout_size(layout.children[i], axis)
 
 		if axis == a then
 			size = size + child.size[a]
@@ -85,7 +85,7 @@ local function layout_size(node, axis)
 	-- Gap & Padding
 
 	if a == axis then
-		styles.size[axis] = styles.size[axis] + styles.gap * (#node.children - 1)
+		styles.size[axis] = styles.size[axis] + styles.gap * (#layout.children - 1)
 	end
 
 	styles.size[axis] = styles.size[axis] + p[axis][1] + p[axis][2]
@@ -99,21 +99,21 @@ local function layout_size(node, axis)
 end
 
 ---Recursively grows child elements
----@param node FOXStencil.UINode
+---@param layout FOXStencil.UILayout
 ---@param axis integer
-local function layout_grow(node, axis)
-	if not node.dirty then return end
-	local styles = node.styles
+local function layout_grow(layout, axis)
+	if not layout.dirty then return end
+	local styles = layout.styles
 	local a, b = rotate(styles)
 	local p = pad(styles)
 
 	-- Find flexible
 
-	---@type FOXStencil.UINode.Styles[]
+	---@type FOXStencil.UILayout.Styles[]
 	local flexible = {}
 
-	for i = 1, #node.children do
-		local child = node.children[i].styles
+	for i = 1, #layout.children do
+		local child = layout.children[i].styles
 		if child.sizing then
 			if axis == a then
 				table.insert(flexible, child)
@@ -127,10 +127,10 @@ local function layout_grow(node, axis)
 	-- Calculate remaining size
 
 	local rem = styles.size[a] - p[a][1] - p[a][2]
-	for i = 1, #node.children do
-		rem = rem - node.children[i].styles.size[a]
+	for i = 1, #layout.children do
+		rem = rem - layout.children[i].styles.size[a]
 	end
-	rem = rem - styles.gap * (#node.children - 1)
+	rem = rem - styles.gap * (#layout.children - 1)
 
 	-- Grow and shrink along layout
 
@@ -179,25 +179,25 @@ local function layout_grow(node, axis)
 
 	-- Recurse children
 
-	for i = 1, #node.children do
-		layout_grow(node.children[i], axis)
+	for i = 1, #layout.children do
+		layout_grow(layout.children[i], axis)
 	end
 end
 
 ---Recursively calculates position of all children
----@param node FOXStencil.UINode
-local function layout_position(node)
-	if not node.dirty then return end
-	local styles = node.styles
+---@param layout FOXStencil.UILayout
+local function layout_position(layout)
+	if not layout.dirty then return end
+	local styles = layout.styles
 	local a, b = rotate(styles)
 	local p = pad(styles)
 
 	-- Distribute
 
 	local offset = p[a][1]
-	for i = 1, #node.children do
-		local child = node.children[i].styles
-		layout_position(node.children[i])
+	for i = 1, #layout.children do
+		local child = layout.children[i].styles
+		layout_position(layout.children[i])
 
 		-- Initialize
 		child.pos = child.pos:copy()
@@ -212,29 +212,29 @@ local function layout_position(node)
 	local rem = math.max(styles.size[a] - offset + styles.gap - p[a][2], 0)
 	local inner = rem * styles.justify
 	local outer = rem * -(styles.justify - 1)
-	local gap = #node.children > 1 and inner / (#node.children - 1) or 0
+	local gap = #layout.children > 1 and inner / (#layout.children - 1) or 0
 
 	local y = math.max(styles.size[b] - p[b][1] - p[b][2], 0)
 
-	for i = 1, #node.children do
-		local child = node.children[i].styles
+	for i = 1, #layout.children do
+		local child = layout.children[i].styles
 		child.pos[a] = child.pos[a] + gap * (i - 1) + (outer * styles.align[a])
 		child.pos[b] = child.pos[b] + ((y - child.size[b]) * styles.align[b])
 		child.pos = child.pos + styles.shift
 	end
 end
 
----@param node FOXStencil.UINode
-local function render(node)
-	restore(node)
+---@param layout FOXStencil.UILayout
+local function render(layout)
+	restore(layout)
 
-	layout_size(node, 1)
-	layout_grow(node, 1)
-	layout_size(node, 2)
-	layout_grow(node, 2)
-	layout_position(node)
+	layout_size(layout, 1)
+	layout_grow(layout, 1)
+	layout_size(layout, 2)
+	layout_grow(layout, 2)
+	layout_position(layout)
 
-	draw(node)
+	draw(layout)
 end
 
 return render

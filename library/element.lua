@@ -14,7 +14,7 @@ Flexible:
 All other layouts behave like normal. They cannot be copied as that just complicates things. This also means that layouts are mutable.
 ]]
 
----@class FOXStencil.UIComponent: FOXStencil.UIComponent.Class, FOXStencil.UINode
+---@class FOXStencil.UIComponent: FOXStencil.UIComponent.Class, FOXStencil.UILayout
 ---@field state table
 ---@class FOXStencil.UIComponent.Class
 local class = {}
@@ -36,7 +36,7 @@ local function new()
 end
 
 ---@param self FOXStencil.UIComponent
----@param layout FOXStencil.UIElement
+---@param layout FOXStencil.UILayout
 function class:setLayout(layout)
 	local element = self
 	layout:update()

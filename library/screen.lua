@@ -1,15 +1,16 @@
----@class FOXStencil.Screen: FOXStencil.Screen.Class
+---@class FOXStencil.UIScreen: FOXStencil.UIScreen.Class
 ---@field root ModelPart
----@field children FOXStencil.UINode[]
----@class FOXStencil.Screen.Class
+---@field children FOXStencil.UIElement[]
+---@class FOXStencil.UIScreen.Class
 local class = {}
----@alias FOXStencil.Screen.Builder FOXStencil.Screen.Class|fun(root: ModelPart): FOXStencil.Screen
+---@alias FOXStencil.UIScreen.Builder FOXStencil.UIScreen.Class|fun(root: ModelPart): FOXStencil.UIScreen
 
----@param self FOXStencil.Screen
----@param layout FOXStencil.UINode|FOXStencil.UIComponent
+---@param self FOXStencil.UIScreen
+---@param layout FOXStencil.UIElement
 function class:addChild(layout)
 	layout:update()
 	layout = layout:copy()
+	layout.parent = self
 	self.children[#self.children + 1] = layout
 	layout.root:moveTo(self.root)
 end
@@ -20,6 +21,7 @@ local function get_hovered(layout, pos)
 	local _pos = pos
 
 	if layout.styles then
+		---@cast layout FOXStencil.UILayout
 		if not (layout.styles.pos <= _pos and _pos <= layout.styles.pos + layout.styles.size) then return end
 		_pos = pos - layout.styles.pos
 	end
@@ -30,6 +32,7 @@ local function get_hovered(layout, pos)
 	end
 
 	if layout.state then
+		---@cast layout FOXStencil.UIComponent
 		return layout
 	end
 end
@@ -39,7 +42,7 @@ local hovered
 ---@type FOXStencil.UIComponent?
 local pressed
 
----@param self FOXStencil.Screen
+---@param self FOXStencil.UIScreen
 ---@param state boolean
 function class:press(state)
 	-- A button remains pressed until unpress
@@ -66,7 +69,7 @@ function class:press(state)
 	end
 end
 
----@param self FOXStencil.Screen
+---@param self FOXStencil.UIScreen
 ---@param pos Vector2?
 function class:hover(pos)
 	---@diagnostic disable-next-line: param-type-mismatch
@@ -85,7 +88,7 @@ function class:hover(pos)
 	hovered = element
 end
 
----@return FOXStencil.Screen
+---@return FOXStencil.UIScreen
 ---@nodiscard
 local function new(root)
 	return setmetatable({
@@ -93,12 +96,12 @@ local function new(root)
 		children = {},
 	}, {
 		__index = class,
-		__type = "FOXStencil.Screen",
-	}) --[[@as FOXStencil.Screen]]
+		__type = "FOXStencil.UIScreen",
+	}) --[[@as FOXStencil.UIScreen]]
 end
 
 return setmetatable(class, {
 	__call = function(_, root)
 		return new(root)
 	end,
-}) --[[@as FOXStencil.Screen.Builder]]
+}) --[[@as FOXStencil.UIScreen.Builder]]

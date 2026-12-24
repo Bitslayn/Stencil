@@ -1,5 +1,5 @@
 ---@class FOXStencil.Layers.Border
----@field node FOXStencil.UINode
+---@field layout FOXStencil.UILayout
 ---@field root ModelPart
 ---@field line SpriteTask[]
 local obj = {}
@@ -7,7 +7,7 @@ obj.__index = obj
 
 ---Updates the current outline
 function obj:draw()
-	local styles = self.node.styles
+	local styles = self.layout.styles
 	local border = styles.border
 
 	local visible = border and border.weight:length() > 0
@@ -15,7 +15,7 @@ function obj:draw()
 
 	if not visible then return end
 
-	---@cast border FOXStencil.UINode.Styles.Border
+	---@cast border FOXStencil.UILayout.Styles.Border
 
 	local w_t, w_r, w_b, w_l = border.weight:unpack()
 	local e_t, e_r, e_b, e_l = border.extend:unpack()
@@ -42,12 +42,12 @@ end
 local theme = require("../../theme")
 
 ---Creates an empty outline that can be stylized later
----@param node FOXStencil.UINode
+---@param layout FOXStencil.UILayout
 ---@return FOXStencil.Layers.Border
-return function(node)
+return function(layout)
 	local self = setmetatable({
-		node = node,
-		root = node.part:newPart("border"),
+		layout = layout,
+		root = layout.part:newPart("border"),
 		line = {},
 	}, obj)
 

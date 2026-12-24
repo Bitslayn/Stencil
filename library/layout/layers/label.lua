@@ -1,11 +1,11 @@
 ---@class FOXStencil.Layers.Label
----@field node FOXStencil.UINode
+---@field layout FOXStencil.UILayout
 ---@field text TextTask
 local obj = {}
 obj.__index = obj
 
 function obj:draw()
-	local styles = self.node.styles
+	local styles = self.layout.styles
 	local label = styles.label
 
 	local visible = label and client.getTextDimensions(label.text):length() > 0
@@ -13,7 +13,7 @@ function obj:draw()
 
 	if not visible then return end
 
-	---@cast label FOXStencil.UINode.Styles.Label
+	---@cast label FOXStencil.UILayout.Styles.Label
 
 	self.text:text(label.text)
 		:scale(label.scale)
@@ -24,12 +24,12 @@ function obj:draw()
 end
 
 ---Creates a label that can be stylized later
----@param node FOXStencil.UINode
+---@param layout FOXStencil.UILayout
 ---@return FOXStencil.Layers.Label
-return function(node)
+return function(layout)
 	local self = setmetatable({
-		node = node,
-		text = node.part:newText("label"):pos(0, 0, -1),
+		layout = layout,
+		text = layout.part:newText("label"):pos(0, 0, -1),
 	}, obj)
 
 	return self

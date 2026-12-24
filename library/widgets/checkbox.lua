@@ -10,7 +10,7 @@ return function(lib)
 	---@param styles FOXStencil.UICheckbox.Styles
 	---@param hover boolean
 	---@param toggled boolean
-	---@return FOXStencil.UIElement
+	---@return FOXStencil.UILayout
 	local function normal(styles, hover, toggled)
 		local color = styles.color or lib.theme.colors.body
 		return lib.layout({

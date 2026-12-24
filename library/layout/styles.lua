@@ -1,10 +1,8 @@
----@alias FOXStencil.UINode.Styles.Child FOXStencil.UINode.Styles|FOXStencil.UINode
-
----@class FOXStencil.UINode.Styles
----@field private [integer] FOXStencil.UINode.Styles.Child
+---@class FOXStencil.UILayout.Styles
+---@field private [integer] FOXStencil.UILayout|FOXStencil.UILayout.Styles
 ---@field pos Vector2?
 ---@field size Vector2?
----@field sizing FOXStencil.UINode.Styles.Sizing?
+---@field sizing FOXStencil.UILayout.Styles.Sizing?
 ---@field color Vector3|Vector4?
 ---@field align Vector2?
 ---@field margin Vector4?
@@ -13,10 +11,10 @@
 ---@field justify number?
 ---@field shift Vector2?
 ---@field vertical boolean?
----@field label FOXStencil.UINode.Styles.Label?
----@field sprite FOXStencil.UINode.Styles.Sprite?
----@field border FOXStencil.UINode.Styles.Border?
----@field children FOXStencil.UINode.Styles.Child[]?
+---@field label FOXStencil.UILayout.Styles.Label?
+---@field sprite FOXStencil.UILayout.Styles.Sprite?
+---@field border FOXStencil.UILayout.Styles.Border?
+---@field children FOXStencil.UILayout[]|FOXStencil.UILayout.Styles[]?
 local default_styles = {
 	pos = vec(0, 0),
 	size = vec(0, 0),
@@ -30,7 +28,7 @@ local default_styles = {
 	vertical = false,
 }
 
----@class FOXStencil.UINode.Styles.Sizing
+---@class FOXStencil.UILayout.Styles.Sizing
 ---@field min Vector2?
 ---@field max Vector2?
 local default_sizing = {
@@ -38,7 +36,7 @@ local default_sizing = {
 	max = vec(math.huge, math.huge),
 }
 
----@class FOXStencil.UINode.Styles.Label
+---@class FOXStencil.UILayout.Styles.Label
 ---@field text string?
 ---@field scale number?
 ---@field shadow boolean?
@@ -52,7 +50,7 @@ local default_label = {
 	wrap = true,
 }
 
----@class FOXStencil.UINode.Styles.Sprite
+---@class FOXStencil.UILayout.Styles.Sprite
 ---@field texture Texture?
 ---@field uv_pos Vector2?
 ---@field uv_size Vector2?
@@ -68,7 +66,7 @@ local default_sprite = {
 	slice = vec(0, 0, 0, 0),
 }
 
----@class FOXStencil.UINode.Styles.Border
+---@class FOXStencil.UILayout.Styles.Border
 ---@field weight Vector4?
 ---@field extend Vector4?
 local default_border = {
@@ -76,7 +74,7 @@ local default_border = {
 	weight = vec(0, 0, 0, 0),
 }
 
----@class FOXStencil.UINode.StylesComponent: FOXStencil.UINode.Styles
+---@class FOXStencil.UILayout.StylesComponent: FOXStencil.UILayout.Styles
 local class = {}
 
 setmetatable(default_styles, { __index = class })
@@ -109,19 +107,19 @@ local function create_shadow(source, default)
 	})
 end
 
----@param styles FOXStencil.UINode.Styles
----@return FOXStencil.UINode.StylesComponent
+---@param styles FOXStencil.UILayout.Styles
+---@return FOXStencil.UILayout.StylesComponent
 ---@nodiscard
 local function new(styles)
-	styles = create_shadow(styles or {}, default_styles) --[[@as FOXStencil.UINode.Styles]]
+	styles = create_shadow(styles or {}, default_styles) --[[@as FOXStencil.UILayout.Styles]]
 	styles.sizing = create_shadow(styles.sizing, default_sizing)
 	styles.label = create_shadow(styles.label, default_label)
 	styles.sprite = create_shadow(styles.sprite, default_sprite)
 	styles.border = create_shadow(styles.border, default_border)
-	return styles --[[@as FOXStencil.UINode.StylesComponent]]
+	return styles --[[@as FOXStencil.UILayout.StylesComponent]]
 end
 
----@return FOXStencil.UINode.StylesComponent
+---@return FOXStencil.UILayout.StylesComponent
 ---@nodiscard
 function class:copy()
 	return new(self)

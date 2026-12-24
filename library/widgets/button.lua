@@ -18,7 +18,7 @@ return function(lib)
 	-- The layout builders are used to build the layout for when a button is hovered, pressed down, or both!
 	-- The variant offers some deeper customization on the appearance.
 
-	---@type table<string, fun(styles, children, press, hover, toggle): FOXStencil.UIElement>
+	---@type table<string, fun(styles, children, press, hover, toggle): FOXStencil.UILayout>
 	local variants = setmetatable({}, {
 		__index = function(_, k)
 			error("Unknown variant '" .. k .. "'", 3)
@@ -26,11 +26,11 @@ return function(lib)
 	})
 
 	---@param styles FOXStencil.UIButton.Styles
-	---@param children FOXStencil.UIElement[]
+	---@param children FOXStencil.UILayout[]
 	---@param press boolean
 	---@param hover boolean
 	---@param toggle boolean
-	---@return FOXStencil.UIElement
+	---@return FOXStencil.UILayout
 	---@nodiscard
 	function variants.normal(styles, children, press, hover, toggle)
 		local color = toggle and (styles.toggle_color or lib.theme.colors.accent) or styles.color or lib.theme.colors.body
@@ -48,11 +48,11 @@ return function(lib)
 	end
 
 	---@param styles FOXStencil.UIButton.Styles
-	---@param children FOXStencil.UIElement[]
+	---@param children FOXStencil.UILayout[]
 	---@param hover boolean
 	---@param press boolean
 	---@param toggle boolean
-	---@return FOXStencil.UIElement
+	---@return FOXStencil.UILayout
 	---@nodiscard
 	function variants.invisible(styles, children, press, hover, toggle)
 		local color = toggle and (styles.toggle_color or lib.theme.colors.accent) or styles.color or lib.theme.colors.text
@@ -74,7 +74,7 @@ return function(lib)
 
 	---@param styles FOXStencil.UIButton.Styles
 	---@param toggle boolean
-	---@return FOXStencil.UIElement[]
+	---@return FOXStencil.UILayout[]
 	---@nodiscard
 	local function build_children(styles, toggle)
 		local label = toggle and styles.toggle_label or styles.label

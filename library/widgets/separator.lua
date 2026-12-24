@@ -1,6 +1,6 @@
 ---@param lib FOXStencil
 return function(lib)
-	---@class FOXStencil.UISeparator: FOXStencil.UIElement
+	---@class FOXStencil.UISeparator: FOXStencil.UILayout
 
 	---@class FOXStencil.UISeparator.Styles
 	---@field label string?
@@ -9,7 +9,7 @@ return function(lib)
 	---@param styles FOXStencil.UISeparator.Styles
 	---@return FOXStencil.UISeparator
 	return function(styles)
-		---@type FOXStencil.UINode.Styles
+		---@type FOXStencil.UILayout.Styles
 		local gutter = {
 			sizing = { min = vec(5, 1), max = vec(math.huge, 1) },
 			color = lib.theme.colors.text,

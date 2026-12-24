@@ -1,5 +1,5 @@
 ---@class FOXStencil.Layers.Sprite
----@field node FOXStencil.UINode
+---@field layout FOXStencil.UILayout
 ---@field root ModelPart
 ---@field cell SpriteTask[][]
 local obj = {}
@@ -7,7 +7,7 @@ obj.__index = obj
 
 ---Updates the current sprite
 function obj:draw()
-	local styles = self.node.styles
+	local styles = self.layout.styles
 	local sprite = styles.sprite
 
 	local visible = sprite and sprite.texture ~= nil
@@ -15,7 +15,7 @@ function obj:draw()
 
 	if not visible then return end
 
-	---@cast sprite FOXStencil.UINode.Styles.Sprite
+	---@cast sprite FOXStencil.UILayout.Styles.Sprite
 
 	local dim = sprite.texture:getDimensions()
 
@@ -66,12 +66,12 @@ end
 local theme = require("../../theme")
 
 ---Creates an empty slice that can be stylized later
----@param node FOXStencil.UINode
+---@param layout FOXStencil.UILayout
 ---@return FOXStencil.Layers.Sprite
-return function(node)
+return function(layout)
 	local self = setmetatable({
-		node = node,
-		root = node.part:newPart("sprite"),
+		layout = layout,
+		root = layout.part:newPart("sprite"),
 		cell = {},
 	}, obj)
 

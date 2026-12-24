@@ -6,7 +6,7 @@ return function(lib)
 	---@class FOXStencil.UIWindow.Styles
 	---@field title string?
 	---@field icon FOXStencil.UIIcon?
-	---@field children FOXStencil.UINode.Styles.Child[]?
+	---@field children FOXStencil.UILayout|FOXStencil.UILayout.Styles[]?
 
 	local minimize_button = lib.widgets.button({ label = "⏷", toggle_label = "⏶", toggle_color = lib.theme.colors.text, variant = "invisible", toggle = true })
 	local close_button = lib.widgets.button({ label = "x", variant = "invisible" })
