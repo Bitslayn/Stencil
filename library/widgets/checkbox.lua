@@ -1,7 +1,7 @@
 ---@param lib FOXStencil
 return function(lib)
 	---@class FOXStencil.UICheckbox: FOXStencil.UIComponent
-	local class = setmetatable({}, { __index = lib.layout })
+	local class = setmetatable({}, { __index = lib.element })
 
 	---@class FOXStencil.UICheckbox.Styles
 	---@field label string?

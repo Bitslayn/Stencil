@@ -19,7 +19,7 @@ end
 local function get_hovered(layout, pos)
 	local _pos = pos
 
-	if type(layout) == "FOXStencil.Layout" or type(layout) == "FOXStencil.Element" then
+	if layout.styles then
 		if not (layout.styles.pos <= _pos and _pos <= layout.styles.pos + layout.styles.size) then return end
 		_pos = pos - layout.styles.pos
 	end
@@ -29,7 +29,7 @@ local function get_hovered(layout, pos)
 		if hovered then return hovered end
 	end
 
-	if type(layout) == "FOXStencil.Element" then
+	if layout.state then
 		return layout
 	end
 end

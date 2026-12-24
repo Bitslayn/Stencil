@@ -1,7 +1,7 @@
 ---@param lib FOXStencil
 return function(lib)
 	---@class FOXStencil.UIButton: FOXStencil.UIComponent
-	local class = setmetatable({}, { __index = lib.layout })
+	local class = setmetatable({}, { __index = lib.element })
 
 	---@class FOXStencil.UIButton.Styles
 	---@field label string?
