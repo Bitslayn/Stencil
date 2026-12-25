@@ -1,3 +1,5 @@
+pcall(require, "./patches")
+
 ---@alias FOXStencil.UINode FOXStencil.UIScreen|FOXStencil.UIElement
 ---@alias FOXStencil.UIElement FOXStencil.UILayout|FOXStencil.UIComponent
 
