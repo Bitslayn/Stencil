@@ -5,7 +5,7 @@
 ---@field model FOXStencil.Model
 ---@field dirty boolean?
 local class = {}
----@alias FOXStencil.UILayout.Builder FOXStencil.UILayout|fun(styles: FOXStencil.UILayout.Styles): FOXStencil.UILayout
+---@alias FOXStencil.UILayout.Constructor FOXStencil.UILayout|fun(styles: FOXStencil.UILayout.Styles): FOXStencil.UILayout
 
 local algorithm = require("./algorithm")
 
@@ -92,7 +92,7 @@ function class:remove()
 	self.parent = nil
 end
 
----@type FOXStencil.UILayout.Builder
+---@type FOXStencil.UILayout.Constructor
 return setmetatable(class, {
 	__call = function(_, styles)
 		return new(styles)
