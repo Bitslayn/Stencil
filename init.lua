@@ -12,13 +12,11 @@ local lib = {
 -- The order of these determines priority...
 -- Widgets that should be visible to other widgets should be required first
 
-lib.widgets = {}
+lib.button = require("./assets/widgets/button")(lib)
 
-lib.widgets.button = require("./assets/widgets/button")(lib)
-
-lib.widgets.icon = require("./assets/widgets/icon")(lib)
-lib.widgets.checkbox = require("./assets/widgets/checkbox")(lib)
-lib.widgets.separator = require("./assets/widgets/separator")(lib)
-lib.widgets.window = require("./assets/widgets/window")(lib)
+lib.icon = require("./assets/widgets/icon")(lib)
+lib.checkbox = require("./assets/widgets/checkbox")(lib)
+lib.separator = require("./assets/widgets/separator")(lib)
+lib.window = require("./assets/widgets/window")(lib)
 
 return lib
