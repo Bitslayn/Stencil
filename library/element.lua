@@ -1,17 +1,20 @@
 ---@class FOXStencil.UIComponent: FOXStencil.UILayout
----@field state FOXStencil.UIComponent.State
 ---@field events FOXStencil.UIComponent.Events
+---@field state FOXStencil.UIComponent.State
+---@field vars table # A table intended for storing custom variables
 local class = {}
 ---@alias FOXStencil.UIComponent.Constructor FOXStencil.UIComponent|fun(root: ModelPart?): FOXStencil.UIComponent
-
----@class FOXStencil.UIComponent.State
----@field hover boolean?
----@field click boolean?
 
 ---@class FOXStencil.UIComponent.Events
 ---@field press fun(state: boolean, button: integer, elem: FOXStencil.UIComponent)
 ---@field hover fun(state: boolean, elem: FOXStencil.UIComponent)
 ---@field drag fun(delta: Vector2, elem: FOXStencil.UIComponent)
+
+---@class FOXStencil.UIComponent.State
+---@field press boolean?
+---@field hover boolean?
+---@field press_pos Vector2?
+---@field hover_pos Vector2?
 
 local model = require("./renderer/model")
 
@@ -23,7 +26,7 @@ local function new()
 		events = setmetatable({}, {
 			__index = function()
 				return function() end
-			end
+			end,
 		}),
 		vars = {},
 	}, {
@@ -54,8 +57,9 @@ end
 function class:copy()
 	local element = setmetatable({
 		styles = self.styles:copy(),
-		state = setmetatable({}, { __index = self.state }), -- TODO remove __index
 		events = setmetatable({}, { __index = self.events }),
+		state = setmetatable({}, { __index = self.state }), -- TODO remove __index
+		vars = {},
 	}, {
 		__index = self,
 		__type = type(self),
