@@ -1,10 +1,10 @@
 ---@class FOXStencil.UIComponent: FOXStencil.UILayout
 ---@field state table
 local class = {}
+---@alias FOXStencil.UIComponent.Constructor FOXStencil.UIComponent|fun(root: ModelPart?): FOXStencil.UIComponent
 
 local model = require("./renderer/model")
 
----@alias FOXStencil.UIComponent.Constructor FOXStencil.UIComponent|fun(root: ModelPart?): FOXStencil.UIComponent
 ---@return FOXStencil.UIComponent
 ---@nodiscard
 local function new()
