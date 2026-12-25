@@ -2,9 +2,7 @@
 ---@field styles FOXStencil.UILayout.StylesComponent
 ---@field parent FOXStencil.UINode?
 ---@field children FOXStencil.UIElement[]
----@field root ModelPart A pivot that can be transformed and duplicated. Unique to each node
----@field part ModelPart? A part that contains all layers of the source node
----@field layers table<string, FOXStencil.Layers.Any>?
+---@field model FOXStencil.Model
 ---@field dirty boolean?
 ---@class FOXStencil.UILayout.Class
 local class = {}
@@ -14,33 +12,24 @@ local algorithm = require("./algorithm")
 
 local build_styles = require("./styles")
 
----@alias FOXStencil.Layers.Any FOXStencil.Layers.Border|FOXStencil.Layers.Label|FOXStencil.Layers.Sprite
-local layer_builders = {
-	border = require("./renderer/layers/border"),
-	label = require("./renderer/layers/label"),
-	sprite = require("./renderer/layers/sprite"),
-}
+local model = require("./renderer/model")
 
 ---Creates a new layout with the given styles
 ---@param styles FOXStencil.UILayout.Styles
 ---@param parent FOXStencil.UILayout?
 ---@return FOXStencil.UILayout
 local function new(styles, parent)
-	local root = models:newPart("root"):remove()
-	local part = root:newPart("part")
-
 	local layout = setmetatable({
 		styles = build_styles(styles),
 		parent = parent,
 		children = {},
-		root = root,
-		part = part,
-		layers = {},
 		dirty = true,
 	}, {
 		__index = class,
 		__type = "FOXStencil.UILayout",
 	}) --[[@as FOXStencil.UILayout]]
+
+	layout.model = model(layout)
 
 	-- Automatically add children
 
@@ -54,24 +43,6 @@ local function new(styles, parent)
 	end
 
 	return layout
-end
-
----Redraws this layout's appearance
----@param self FOXStencil.UILayout
-function class:draw()
-	self.root:pos(-self.styles.pos:augmented())
-
-	-- Initialize layers that haven't been initialized yet, then redraw the layer
-
-	if not self.layers then return end
-	for key in pairs(layer_builders) do
-		if self.styles[key] then
-			if not self.layers[key] then
-				self.layers[key] = layer_builders[key](self)
-			end
-			self.layers[key]:draw()
-		end
-	end
 end
 
 ---Runs the layout algorithm
@@ -94,7 +65,7 @@ function class:addChild(child)
 	end
 
 	---@cast child FOXStencil.UILayout
-	child.root:moveTo(self.part)
+	child.model:moveTo(self.model)
 	self.children[#self.children + 1] = child
 end
 
@@ -104,11 +75,12 @@ end
 function class:copy()
 	local layout = setmetatable({
 		styles = self.styles:copy(),
-		root = self.root:copy("root"),
 	}, {
 		__index = self,
 		__type = type(self),
 	}) --[[@as FOXStencil.UIComponent]]
+
+	layout.model = self.model:copy(layout)
 
 	return layout
 end
@@ -116,7 +88,7 @@ end
 ---Removes this node from its parent
 ---@param self FOXStencil.UILayout
 function class:remove()
-	self.root:remove()
+	self.model:remove()
 	self.parent = nil
 end
 

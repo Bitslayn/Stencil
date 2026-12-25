@@ -12,12 +12,10 @@ end
 
 ---@param layout FOXStencil.UILayout
 local function draw(layout)
-	layout.root:pos(-layout.styles.pos:augmented())
+	layout.model:draw()
 	layout.styles:mutate(true)
 
 	if not layout.dirty then return end
-	layout:draw()
-
 	layout.dirty = false
 
 	for i = 1, #layout.children do

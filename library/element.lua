@@ -20,19 +20,21 @@ All other layouts behave like normal. They cannot be copied as that just complic
 local class = {}
 ---@alias FOXStencil.UIComponent.Builder FOXStencil.UIComponent.Class|fun(root: ModelPart?): FOXStencil.UIComponent
 
+local model = require("./renderer/model")
+
 ---@return FOXStencil.UIComponent
 ---@nodiscard
 local function new()
-	local root = models:newPart("root"):remove()
-	local part = root:newPart("part")
-	return setmetatable({
-		root = root,
-		part = part,
+	local element = setmetatable({
 		state = {},
 	}, {
 		__index = class,
 		__type = "FOXStencil.UIComponent",
 	}) --[[@as FOXStencil.UIComponent]]
+
+	element.model = model(element)
+
+	return element
 end
 
 ---@param self FOXStencil.UIComponent
@@ -44,26 +46,22 @@ function class:setLayout(layout)
 	element.styles = element.styles or layout.styles
 	element.children = layout.children
 
-	element.part:remove()
-	element.part = layout.root:copy("part"):moveTo(element.root)
+	element.model:set(layout.model)
 end
 
 ---@param self FOXStencil.UIComponent
 ---@return FOXStencil.UIComponent
 ---@nodiscard
 function class:copy()
-	local root = models:newPart("root"):remove()
-	local part = self.root:copy("part"):moveTo(root)
 	local element = setmetatable({
 		styles = self.styles:copy(),
-		children = self.children,
-		root = root,
-		part = part,
 		state = setmetatable({}, { __index = self.state }),
 	}, {
-		__index = class,
+		__index = self,
 		__type = type(self),
 	}) --[[@as FOXStencil.UIComponent]]
+
+	element.model = self.model:copy(element)
 
 	return element
 end

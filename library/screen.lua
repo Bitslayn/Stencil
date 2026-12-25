@@ -1,9 +1,11 @@
 ---@class FOXStencil.UIScreen: FOXStencil.UIScreen.Class
----@field root ModelPart
+---@field model FOXStencil.Model
 ---@field children FOXStencil.UIElement[]
 ---@class FOXStencil.UIScreen.Class
 local class = {}
 ---@alias FOXStencil.UIScreen.Builder FOXStencil.UIScreen.Class|fun(root: ModelPart): FOXStencil.UIScreen
+
+local model = require("./renderer/model")
 
 ---@param self FOXStencil.UIScreen
 ---@param layout FOXStencil.UIElement
@@ -12,7 +14,7 @@ function class:addChild(layout)
 	layout = layout:copy()
 	layout.parent = self
 	self.children[#self.children + 1] = layout
-	layout.root:moveTo(self.root)
+	layout.model:moveTo(self.model)
 end
 
 ---@param layout FOXStencil.UINode
@@ -91,13 +93,17 @@ end
 ---@return FOXStencil.UIScreen
 ---@nodiscard
 local function new(root)
-	return setmetatable({
-		root = root,
+	local screen = setmetatable({
 		children = {},
 	}, {
 		__index = class,
 		__type = "FOXStencil.UIScreen",
 	}) --[[@as FOXStencil.UIScreen]]
+
+	screen.model = model(screen)
+	screen.model:attach(root)
+
+	return screen
 end
 
 return setmetatable(class, {

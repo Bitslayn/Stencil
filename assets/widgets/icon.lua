@@ -55,15 +55,17 @@ return function(lib)
 	return function(styles)
 		local icon = lib.layout({ size = styles.size or vec(8, 8) })
 
+		-- TODO remove part reference
+
 		local dim = styles.texture:getDimensions()
-		local sprite = icon.part:newSprite("sprite")
+		local sprite = icon.model.part:newSprite("sprite")
 			:texture(styles.texture, dim:unpack())
 			:size(styles.size or vec(8, 8))
 			:uvPixels(styles.uv_pos)
 			:region(styles.uv_size or dim)
 
 		if styles.frame_count and styles.frame_count > 1 then
-			icon.part:newPart("stencil$animator").midRender = build_animator(sprite, styles)
+			icon.model.part:newPart("stencil$animator").midRender = build_animator(sprite, styles)
 		end
 
 		return setmetatable(icon, {

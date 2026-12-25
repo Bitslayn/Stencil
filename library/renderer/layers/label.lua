@@ -1,6 +1,6 @@
 ---@class FOXStencil.Layers.Label
----@field layout FOXStencil.UILayout
 ---@field text TextTask
+---@field layout FOXStencil.UILayout
 local obj = {}
 obj.__index = obj
 
@@ -24,12 +24,15 @@ function obj:draw()
 end
 
 ---Creates a label that can be stylized later
+---@param model FOXStencil.Model
 ---@param layout FOXStencil.UILayout
 ---@return FOXStencil.Layers.Label
-return function(layout)
+return function(model, layout)
+	-- TODO remove part reference
+
 	local self = setmetatable({
+		text = model.part:newText("label"):pos(0, 0, -1),
 		layout = layout,
-		text = layout.part:newText("label"):pos(0, 0, -1),
 	}, obj)
 
 	return self

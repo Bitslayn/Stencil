@@ -1,11 +1,9 @@
 ---@class FOXStencil.Layers.Border
+---@field border ModelPart
 ---@field layout FOXStencil.UILayout
----@field root ModelPart
 ---@field line SpriteTask[]
 local obj = {}
 obj.__index = obj
-
-local core = require("../core")
 
 ---Updates the current outline
 function obj:draw()
@@ -13,7 +11,7 @@ function obj:draw()
 	local border = styles.border
 
 	local visible = border and border.weight:length() > 0
-	self.root:visible(visible)
+	self.border:visible(visible)
 
 	if not visible then return end
 
@@ -41,18 +39,21 @@ function obj:draw()
 end
 
 ---Creates an empty outline that can be stylized later
+---@param model FOXStencil.Model
 ---@param layout FOXStencil.UILayout
 ---@return FOXStencil.Layers.Border
-return function(layout)
+return function(model, layout)
+	-- TODO remove part reference
+
 	local self = setmetatable({
+		border = model.part:newPart("border"),
 		layout = layout,
-		root = layout.part:newPart("border"),
 		line = {},
 	}, obj)
 
 	for i = 1, 4 do
-		self.line[i] = self.root:newSprite("outline-" .. i)
-			:texture(core.blank_texture, 1, 1)
+		self.line[i] = self.border:newSprite("outline-" .. i)
+			:texture(textures["stencil.blank"], 1, 1)
 			:renderType("CUTOUT_EMISSIVE_SOLID")
 	end
 

@@ -1,11 +1,9 @@
 ---@class FOXStencil.Layers.Sprite
----@field layout FOXStencil.UILayout
----@field root ModelPart
+---@field sprite ModelPart
+---@field layout FOXStencil.UILayout.Styles
 ---@field cell SpriteTask[][]
 local obj = {}
 obj.__index = obj
-
-local core = require("../core")
 
 ---Updates the current sprite
 function obj:draw()
@@ -14,7 +12,7 @@ function obj:draw()
 
 	---@cast sprite FOXStencil.UILayout.Styles.Sprite
 
-	local texture = sprite.texture or core.blank_texture
+	local texture = sprite.texture or textures["stencil.blank"] --[[@as Texture]]
 	local dim = texture:getDimensions()
 
 	local t, r, b, l = sprite.slice:unpack()
@@ -61,20 +59,23 @@ function obj:draw()
 end
 
 ---Creates an empty slice that can be stylized later
+---@param model FOXStencil.Model
 ---@param layout FOXStencil.UILayout
 ---@return FOXStencil.Layers.Sprite
-return function(layout)
+return function(model, layout)
+	-- TODO remove part reference
+	
 	local self = setmetatable({
+		sprite = model.part:newPart("sprite"),
 		layout = layout,
-		root = layout.part:newPart("sprite"),
 		cell = {},
 	}, obj)
 
 	for y = 1, 3 do
 		self.cell[y] = {}
 		for x = 1, 3 do
-			self.cell[y][x] = self.root:newSprite("slice-" .. x .. y)
-				:texture(core.blank_texture, 1, 1)
+			self.cell[y][x] = self.sprite:newSprite("slice-" .. x .. y)
+				:texture(textures["stencil.blank"], 1, 1)
 				:size(1, 1)
 				:renderType("CUTOUT_EMISSIVE_SOLID")
 		end
