@@ -1,7 +1,17 @@
 ---@class FOXStencil.UIComponent: FOXStencil.UILayout
----@field state table
+---@field state FOXStencil.UIComponent.State
+---@field events FOXStencil.UIComponent.Events
 local class = {}
 ---@alias FOXStencil.UIComponent.Constructor FOXStencil.UIComponent|fun(root: ModelPart?): FOXStencil.UIComponent
+
+---@class FOXStencil.UIComponent.State
+---@field hover boolean?
+---@field click boolean?
+
+---@class FOXStencil.UIComponent.Events
+---@field press fun(state: boolean, button: integer, elem: FOXStencil.UIComponent)
+---@field hover fun(state: boolean, elem: FOXStencil.UIComponent)
+---@field drag fun(delta: Vector2, elem: FOXStencil.UIComponent)
 
 local model = require("./renderer/model")
 
@@ -10,6 +20,12 @@ local model = require("./renderer/model")
 local function new()
 	local element = setmetatable({
 		state = {},
+		events = setmetatable({}, {
+			__index = function()
+				return function() end
+			end
+		}),
+		vars = {},
 	}, {
 		__index = class,
 		__type = "FOXStencil.UIComponent",
@@ -38,7 +54,8 @@ end
 function class:copy()
 	local element = setmetatable({
 		styles = self.styles:copy(),
-		state = setmetatable({}, { __index = self.state }),
+		state = setmetatable({}, { __index = self.state }), -- TODO remove __index
+		events = setmetatable({}, { __index = self.events }),
 	}, {
 		__index = self,
 		__type = type(self),
