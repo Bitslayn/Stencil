@@ -93,5 +93,4 @@ function class:draw()
 	end
 end
 
----@type FOXStencil.Model.Constructor
-return setmetatable(class, { __call = new })
+return setmetatable(class, { __call = new }) --[[@as FOXStencil.Model.Constructor]]

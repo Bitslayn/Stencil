@@ -106,5 +106,4 @@ function class:hover(pos)
 	hovered = element
 end
 
----@type FOXStencil.UIScreen.Constructor
-return setmetatable(class, { __call = new })
+return setmetatable(class, { __call = new }) --[[@as FOXStencil.UIScreen.Constructor]]

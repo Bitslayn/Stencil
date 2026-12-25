@@ -92,9 +92,8 @@ function class:remove()
 	self.parent = nil
 end
 
----@type FOXStencil.UILayout.Constructor
 return setmetatable(class, {
 	__call = function(_, styles)
 		return new(styles)
 	end,
-})
+}) --[[@as FOXStencil.UILayout.Constructor]]

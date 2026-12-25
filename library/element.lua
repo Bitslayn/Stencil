@@ -49,8 +49,7 @@ function class:copy()
 	return element
 end
 
----@type FOXStencil.UIComponent.Constructor
 return setmetatable(class, {
 	__index = require("./layout"),
 	__call = new,
-})
+}) --[[@as FOXStencil.UIComponent.Constructor]]
