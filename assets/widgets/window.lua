@@ -63,10 +63,6 @@ return function(lib)
 		local element = lib.element()
 		element:setLayout(window)
 
-		function element.state.event_interact(elem, state) end
-
-		function element.state.event_click(elem) end
-
 		return setmetatable(element, {
 			__index = class,
 			__type = "FOXStencil.UIWindow",

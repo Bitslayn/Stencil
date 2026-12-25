@@ -67,21 +67,21 @@ function class:press(state)
 	if state then
 		if pressed and pressed ~= hovered then
 			-- Edge case if a press happens twice without an unpress
-			pressed.state.press = false
-			pressed.state.event_interact(pressed, pressed.state)
+			pressed.state.pressed = false
+			pressed.events.onPress(pressed.state.pressed, pressed)
 		end
 		pressed = nil
 		if hovered then
 			pressed = hovered
-			pressed.state.press = true
-			pressed.state.event_interact(pressed, pressed.state)
+			pressed.state.pressed = true
+			pressed.events.onPress(pressed.state.pressed, pressed)
 		end
 	elseif pressed then
-		pressed.state.press = false
-		pressed.state.event_interact(pressed, pressed.state)
+		pressed.state.pressed = false
+		pressed.events.onPress(pressed.state.pressed, pressed)
 
 		if pressed == hovered then
-			pressed.state.event_click(pressed, pressed.state)
+			pressed.events.onPress(pressed.state.pressed, pressed)
 		end
 		pressed = nil
 	end
@@ -95,12 +95,12 @@ function class:hover(pos)
 	if element == hovered then return end
 
 	if hovered then
-		hovered.state.hover = false
-		hovered.state.event_interact(hovered, hovered.state)
+		hovered.state.hovered = false
+		hovered.events.onHover(hovered.state.hovered, hovered)
 	end
 	if element then
-		element.state.hover = true
-		element.state.event_interact(element, element.state)
+		element.state.hovered = true
+		element.events.onHover(element.state.hovered, element)
 	end
 
 	hovered = element

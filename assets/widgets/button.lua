@@ -3,6 +3,10 @@ return function(lib)
 	---@class FOXStencil.UIButton: FOXStencil.UIComponent
 	local class = setmetatable({}, { __index = lib.element })
 
+	function class:setOnPress(func)
+		self.vars.onPress = func
+	end
+
 	---@class FOXStencil.UIButton.Styles
 	---@field label string?
 	---@field icon FOXStencil.UIIcon?
@@ -118,28 +122,24 @@ return function(lib)
 		local element = lib.element()
 		element:setLayout(layouts[0])
 
-		function element.state.event_interact(elem, state)
-			local id = (state.press and 1 or 0) + (state.hover and 2 or 0) + (state.toggled and 4 or 0)
+		function element.events.onHover(state, elem)
+			local id = (elem.state.pressed and 1 or 0) + (elem.state.hovered and 2 or 0) + (elem.vars.toggled and 4 or 0)
 			elem:setLayout(layouts[id])
 		end
 
-		function element:setOnPress(func)
-			self.state.event_onPress = func
-		end
-
-		function element.state.event_click(elem, state)
+		function element.events.onPress(state, elem)
 			if styles.toggle then
-				state.toggled = not state.toggled
-				if state.event_onToggle then
-					state.event_onToggle(state.toggled, elem)
+				elem.vars.toggled = not elem.vars.toggled
+				if elem.vars.onToggle then
+					elem.vars.onToggle(elem.vars.toggled, elem)
 				end
 			end
 
-			local id = (state.press and 1 or 0) + (state.hover and 2 or 0) + (state.toggled and 4 or 0)
+			local id = (elem.state.pressed and 1 or 0) + (elem.state.hovered and 2 or 0) + (elem.vars.toggled and 4 or 0)
 			elem:setLayout(layouts[id])
 
-			if state.event_onPress then
-				state.event_onPress(elem)
+			if elem.vars.onPress then
+				elem.vars.onPress(elem)
 			end
 		end
 
