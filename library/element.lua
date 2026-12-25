@@ -1,19 +1,3 @@
---[[
-Elements can be static or flexible
-
-Static:
-- don't allow their layout to update when the surrounding layout changes
-- can be copied then rendered in multiple places
-- can change shape for things like folders
-
-Flexible:
-- like containers
-- exist in one place and cannot be copied
-- allows additional properties like changing which layout children get added to
-
-All other layouts behave like normal. They cannot be copied as that just complicates things. This also means that layouts are mutable.
-]]
-
 ---@class FOXStencil.UIComponent: FOXStencil.UILayout
 ---@field state table
 local class = {}
