@@ -10,6 +10,7 @@ textures:newTexture("stencil.blank", 1, 1):pixel(0, 0, vec(1, 1, 1, 1))
 
 ---@alias FOXStencil.Model.Constructor FOXStencil.Model|fun(bar: any): FOXStencil.Model
 ---@return FOXStencil.Model
+---@nodiscard
 local function new(_, layout)
 	local root = models:newPart("root"):remove()
 	local part = root:newPart("part")

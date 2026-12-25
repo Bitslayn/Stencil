@@ -1,12 +1,11 @@
----@class FOXStencil.UILayout: FOXStencil.UILayout.Class
+---@class FOXStencil.UILayout
 ---@field styles FOXStencil.UILayout.StylesComponent
 ---@field parent FOXStencil.UINode?
 ---@field children FOXStencil.UIElement[]
 ---@field model FOXStencil.Model
 ---@field dirty boolean?
----@class FOXStencil.UILayout.Class
 local class = {}
----@alias FOXStencil.UILayout.Builder FOXStencil.UILayout.Class|fun(styles: FOXStencil.UILayout.Styles): FOXStencil.UILayout
+---@alias FOXStencil.UILayout.Builder FOXStencil.UILayout|fun(styles: FOXStencil.UILayout.Styles): FOXStencil.UILayout
 
 local algorithm = require("./algorithm")
 
@@ -18,6 +17,7 @@ local model = require("./renderer/model")
 ---@param styles FOXStencil.UILayout.Styles
 ---@param parent FOXStencil.UILayout?
 ---@return FOXStencil.UILayout
+---@nodiscard
 local function new(styles, parent)
 	local layout = setmetatable({
 		styles = build_styles(styles),
@@ -92,8 +92,9 @@ function class:remove()
 	self.parent = nil
 end
 
+---@type FOXStencil.UILayout.Builder
 return setmetatable(class, {
 	__call = function(_, styles)
 		return new(styles)
 	end,
-}) --[[@as FOXStencil.UILayout.Builder]]
+})

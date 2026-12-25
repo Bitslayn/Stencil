@@ -1,11 +1,27 @@
----@class FOXStencil.UIScreen: FOXStencil.UIScreen.Class
+---@class FOXStencil.UIScreen
 ---@field model FOXStencil.Model
 ---@field children FOXStencil.UIElement[]
----@class FOXStencil.UIScreen.Class
 local class = {}
----@alias FOXStencil.UIScreen.Builder FOXStencil.UIScreen.Class|fun(root: ModelPart): FOXStencil.UIScreen
+---@alias FOXStencil.UIScreen.Constructor FOXStencil.UIScreen|fun(root: ModelPart): FOXStencil.UIScreen
 
 local model = require("./renderer/model")
+
+---@param root ModelPart
+---@return FOXStencil.UIScreen
+---@nodiscard
+local function new(_, root)
+	local screen = setmetatable({
+		children = {},
+	}, {
+		__index = class,
+		__type = "FOXStencil.UIScreen",
+	}) --[[@as FOXStencil.UIScreen]]
+
+	screen.model = model(screen)
+	screen.model:attach(root)
+
+	return screen
+end
 
 ---@param self FOXStencil.UIScreen
 ---@param layout FOXStencil.UIElement
@@ -90,24 +106,5 @@ function class:hover(pos)
 	hovered = element
 end
 
----@return FOXStencil.UIScreen
----@nodiscard
-local function new(root)
-	local screen = setmetatable({
-		children = {},
-	}, {
-		__index = class,
-		__type = "FOXStencil.UIScreen",
-	}) --[[@as FOXStencil.UIScreen]]
-
-	screen.model = model(screen)
-	screen.model:attach(root)
-
-	return screen
-end
-
-return setmetatable(class, {
-	__call = function(_, root)
-		return new(root)
-	end,
-}) --[[@as FOXStencil.UIScreen.Builder]]
+---@type FOXStencil.UIScreen.Constructor
+return setmetatable(class, { __call = new })

@@ -14,14 +14,13 @@ Flexible:
 All other layouts behave like normal. They cannot be copied as that just complicates things. This also means that layouts are mutable.
 ]]
 
----@class FOXStencil.UIComponent: FOXStencil.UIComponent.Class, FOXStencil.UILayout
+---@class FOXStencil.UIComponent: FOXStencil.UILayout
 ---@field state table
----@class FOXStencil.UIComponent.Class
 local class = {}
----@alias FOXStencil.UIComponent.Builder FOXStencil.UIComponent.Class|fun(root: ModelPart?): FOXStencil.UIComponent
 
 local model = require("./renderer/model")
 
+---@alias FOXStencil.UIComponent.Constructor FOXStencil.UIComponent|fun(root: ModelPart?): FOXStencil.UIComponent
 ---@return FOXStencil.UIComponent
 ---@nodiscard
 local function new()
@@ -66,9 +65,8 @@ function class:copy()
 	return element
 end
 
+---@type FOXStencil.UIComponent.Constructor
 return setmetatable(class, {
 	__index = require("./layout"),
-	__call = function(_)
-		return new()
-	end,
-}) --[[@as FOXStencil.UIComponent.Builder]]
+	__call = new,
+})
