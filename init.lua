@@ -17,6 +17,7 @@ local lib = {
 lib.button = require("./assets/widgets/button")(lib)
 
 lib.icon = require("./assets/widgets/icon")(lib)
+lib.emoji = require("./assets/widgets/emoji")(lib)
 lib.checkbox = require("./assets/widgets/checkbox")(lib)
 lib.separator = require("./assets/widgets/separator")(lib)
 lib.window = require("./assets/widgets/window")(lib)
