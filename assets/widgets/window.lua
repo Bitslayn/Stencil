@@ -66,7 +66,6 @@ return function(lib)
 		function element.events.onDrag(delta, elem)
 			elem.styles.pos = elem.styles.pos + delta
 			elem:update()
-			host:actionbar(tostring(delta))
 		end
 
 		return setmetatable(element, {
