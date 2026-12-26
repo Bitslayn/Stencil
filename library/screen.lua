@@ -1,8 +1,14 @@
 ---@class FOXStencil.UIScreen
 ---@field model FOXStencil.Model
+---@field state FOXStencil.UIScreen.State
 ---@field children FOXStencil.UIElement[]
 local class = {}
 ---@alias FOXStencil.UIScreen.Constructor FOXStencil.UIScreen|fun(root: ModelPart): FOXStencil.UIScreen
+
+---@class FOXStencil.UIScreen.State
+---@field pressed FOXStencil.UIComponent?
+---@field hovered FOXStencil.UIComponent?
+---@field hover_pos Vector2?
 
 local model = require("./renderer/model")
 
@@ -11,6 +17,7 @@ local model = require("./renderer/model")
 ---@nodiscard
 local function new(_, root)
 	local screen = setmetatable({
+		state = {},
 		children = {},
 	}, {
 		__index = class,
@@ -49,20 +56,18 @@ local function get_hovered(layout, pos)
 		if hovered then return hovered end
 	end
 
-	if layout.state then
+	if layout.events then
 		---@cast layout FOXStencil.UIComponent
 		return layout
 	end
 end
 
----@type FOXStencil.UIComponent?
-local hovered
----@type FOXStencil.UIComponent?
-local pressed
-
 ---@param self FOXStencil.UIScreen
 ---@param state boolean
 function class:press(state)
+	local pressed = self.state.pressed
+	local hovered = self.state.hovered
+
 	-- A button remains pressed until unpress
 	if state then
 		if pressed and pressed ~= hovered then
@@ -85,18 +90,23 @@ function class:press(state)
 		end
 		pressed = nil
 	end
+
+	self.state.pressed = pressed
 end
 
 ---@param self FOXStencil.UIScreen
 ---@param pos Vector2?
 function class:hover(pos)
-	if hovered then
-		local delta = pos - hovered.state.old_hover_pos
-		if hovered.state.pressed and delta:length() > 0 then
-			hovered.events.onDrag(delta, hovered)
+	local pressed = self.state.pressed
+	local hovered = self.state.hovered
+
+	if pressed then
+		local delta = pos - self.state.hover_pos
+		if pressed.state.pressed and delta:length() > 0 then
+			pressed.events.onDrag(delta, pressed)
 		end
-		hovered.state.old_hover_pos = pos
 	end
+	self.state.hover_pos = pos
 
 	local element = pos and get_hovered(self, pos)
 	if element == hovered then return end
@@ -104,15 +114,13 @@ function class:hover(pos)
 	if hovered then
 		hovered.state.hovered = false
 		hovered.events.onHover(hovered.state.hovered, hovered)
-		hovered.state.old_hover_pos = nil
 	end
 	if element then
 		element.state.hovered = true
 		element.events.onHover(element.state.hovered, element)
-		element.state.old_hover_pos = pos
 	end
-
-	hovered = element
+	
+	self.state.hovered = element
 end
 
 return setmetatable(class, { __call = new }) --[[@as FOXStencil.UIScreen.Constructor]]
