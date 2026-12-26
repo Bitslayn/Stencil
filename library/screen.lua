@@ -148,7 +148,9 @@ function class:asGUI(bind)
 		self:visible(state)
 		renderer:setRenderCrosshair(not state)
 		renderer:setRenderHUD(not state)
-		host:setUnlockCursor(state)
+		if state then
+			host:setUnlockCursor(true)
+		end
 		visible = state
 	end
 
@@ -167,16 +169,26 @@ function class:asGUI(bind)
 		:onPress(function() self:press(true) end)
 		:onRelease(function() self:press(false) end)
 
-	keybinds:of("Stencil - Toggle Visibility", bind, false)
-		:onPress(function() showScreen(not visible) return true end)
+	local code = keybinds:of("Stencil - Toggle Visibility", bind):getID()
 
 	function events.key_press(key, state)
-		if not visible then return end
-		if state ~= 1 then return end
-		if key == 256 then
-			showScreen(false)
+		if state == 0 then
+			if key == code and not visible then
+				host:setUnlockCursor(false)
+			end
+			return
 		end
 
+		-- Utility keys
+		if key == code and not action_wheel:isEnabled() then
+			showScreen(not visible)
+			return true
+		elseif visible and key == 256 then
+			showScreen(false)
+			return true
+		end
+
+		if not visible then return end
 		return true
 	end
 
