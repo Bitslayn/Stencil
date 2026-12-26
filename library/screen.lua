@@ -90,29 +90,25 @@ end
 ---@param self FOXStencil.UIScreen
 ---@param pos Vector2?
 function class:hover(pos)
-	---@diagnostic disable-next-line: param-type-mismatch
-	local element = pos and get_hovered(self, pos)
-
-	-- Manage hover state
-	if element ~= hovered then
-		if hovered then
-			hovered.state.hovered = false
-			hovered.events.onHover(hovered.state.hovered, hovered)
-			hovered.state.old_hover_pos = nil
+	if hovered then
+		local delta = pos - hovered.state.old_hover_pos
+		if hovered.state.pressed and delta:length() > 0 then
+			hovered.events.onDrag(delta, hovered)
 		end
-		if element then
-			element.state.hovered = true
-			element.events.onHover(element.state.hovered, element)
-			element.state.old_hover_pos = pos
-		end
+		hovered.state.old_hover_pos = pos
 	end
 
-	-- Drag element
+	local element = pos and get_hovered(self, pos)
+	if element == hovered then return end
+
+	if hovered then
+		hovered.state.hovered = false
+		hovered.events.onHover(hovered.state.hovered, hovered)
+		hovered.state.old_hover_pos = nil
+	end
 	if element then
-		local delta = pos - element.state.old_hover_pos
-		if element.state.pressed and delta:length() > 0 then
-			element.events.onDrag(delta, element)
-		end
+		element.state.hovered = true
+		element.events.onHover(element.state.hovered, element)
 		element.state.old_hover_pos = pos
 	end
 
