@@ -3,8 +3,8 @@ return function(lib)
 	---@class FOXStencil.UIButton: FOXStencil.UIComponent
 	local class = setmetatable({}, { __index = lib.element })
 
-	function class:setOnPress(func)
-		self.vars.onPress = func
+	function class:setOnClick(func)
+		self.vars.onClick = func
 	end
 
 	---@class FOXStencil.UIButton.Styles
