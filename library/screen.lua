@@ -92,15 +92,28 @@ end
 function class:hover(pos)
 	---@diagnostic disable-next-line: param-type-mismatch
 	local element = pos and get_hovered(self, pos)
-	if element == hovered then return end
 
-	if hovered then
-		hovered.state.hovered = false
-		hovered.events.onHover(hovered.state.hovered, hovered)
+	-- Manage hover state
+	if element ~= hovered then
+		if hovered then
+			hovered.state.hovered = false
+			hovered.events.onHover(hovered.state.hovered, hovered)
+			hovered.state.old_hover_pos = nil
+		end
+		if element then
+			element.state.hovered = true
+			element.events.onHover(element.state.hovered, element)
+			element.state.old_hover_pos = pos
+		end
 	end
+
+	-- Drag element
 	if element then
-		element.state.hovered = true
-		element.events.onHover(element.state.hovered, element)
+		local delta = pos - element.state.old_hover_pos
+		if element.state.pressed and delta:length() > 0 then
+			element.events.onDrag(delta, element)
+		end
+		element.state.old_hover_pos = pos
 	end
 
 	hovered = element

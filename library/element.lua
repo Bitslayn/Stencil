@@ -13,8 +13,7 @@ local class = {}
 ---@class FOXStencil.UIComponent.State
 ---@field pressed boolean?
 ---@field hovered boolean?
----@field press_pos Vector2?
----@field hover_pos Vector2?
+---@field old_hover_pos Vector2?
 
 local model = require("./renderer/model")
 
