@@ -132,4 +132,69 @@ function class:hover(pos)
 	self.state.hovered = element
 end
 
+---Sets this screen up for GUI interactions
+---
+---Adds a keybind which, when pressed, shows the screen and enables the mouse pointer
+---@param bind Minecraft.keyCode
+---@return self
+function class:asGUI(bind)
+	self.model.part:newText(""):text("  ")
+		:background(true)
+		:backgroundColor(0, 0, 0, 0.5)
+		:scale(1000)
+
+	local visible = false
+	local function showScreen(state)
+		self:visible(state)
+		renderer:setRenderCrosshair(not state)
+		renderer:setRenderHUD(not state)
+		host:setUnlockCursor(state)
+		visible = state
+	end
+
+	showScreen(false)
+
+	function events.render()
+		if visible and host:getScreen() then
+			showScreen(false)
+		end
+
+		local mouse_pos = client.getMousePos() / client.getGuiScale()
+		self:hover(mouse_pos)
+	end
+
+	keybinds:of("Stencil - Left Click", "key.mouse.left", false)
+		:onPress(function() self:press(true) end)
+		:onRelease(function() self:press(false) end)
+
+	keybinds:of("Stencil - Toggle Visibility", bind, false)
+		:onPress(function() showScreen(not visible) return true end)
+
+	function events.key_press(key, state)
+		if not visible then return end
+		if state ~= 1 then return end
+		if key == 256 then
+			showScreen(false)
+		end
+
+		return true
+	end
+
+	return self
+end
+
+---Binds this screen to a skull.
+---
+---DEV NOTE: Try to get this funcion to work for both skull_render and static position skulls
+---@param block BlockState
+function class:asSkull(block)
+
+end
+
+---Binds this screen to a ModelPart attached to the player or world
+---@param part ModelPart
+function class:asPart(part)
+
+end
+
 return setmetatable(class, { __call = new }) --[[@as FOXStencil.UIScreen.Constructor]]
