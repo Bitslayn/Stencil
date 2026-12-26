@@ -74,6 +74,8 @@ end
 ---@param self FOXStencil.UIScreen
 ---@param state boolean
 function class:press(state)
+	if not self.state.visible then return end
+
 	local pressed = self.state.pressed
 	local hovered = self.state.hovered
 
@@ -106,6 +108,8 @@ end
 ---@param self FOXStencil.UIScreen
 ---@param pos Vector2?
 function class:hover(pos)
+	if not self.state.visible then return end
+
 	local pressed = self.state.pressed
 	local hovered = self.state.hovered
 
