@@ -14,6 +14,7 @@ local class = {}
 ---@class FOXStencil.UIComponent.State
 ---@field pressed boolean?
 ---@field hovered boolean?
+---@field visible boolean
 
 local model = require("./renderer/model")
 
@@ -57,7 +58,7 @@ function class:copy()
 	local element = setmetatable({
 		styles = self.styles:copy(),
 		events = setmetatable({}, { __index = self.events }),
-		state = { visible = true },
+		state = { visible = self.state.visible },
 		vars = setmetatable({}, { __index = self.vars }),
 	}, {
 		__index = self,

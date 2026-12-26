@@ -87,7 +87,7 @@ end
 function class:copy()
 	local layout = setmetatable({
 		styles = self.styles:copy(),
-		state = { visible = true },
+		state = { visible = self.state.visible },
 	}, {
 		__index = self,
 		__type = type(self),
