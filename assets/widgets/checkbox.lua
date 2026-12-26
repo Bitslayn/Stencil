@@ -62,7 +62,7 @@ return function(lib)
 			elem:setLayout(layouts[id])
 		end
 
-		function element.events.onPress(state, elem)
+		function element.events.onClick(key, elem)
 			elem.vars.toggled = not elem.vars.toggled
 			local id = (elem.vars.toggled and 1 or 0) + (elem.state.hovered and 2 or 0)
 			elem:setLayout(layouts[id])

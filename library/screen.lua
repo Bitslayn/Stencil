@@ -86,7 +86,7 @@ function class:press(state)
 		pressed.events.onPress(pressed.state.pressed, pressed)
 
 		if pressed == hovered then
-			pressed.events.onPress(pressed.state.pressed, pressed)
+			pressed.events.onClick(nil, pressed)
 		end
 		pressed = nil
 	end

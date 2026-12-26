@@ -8,6 +8,7 @@ local class = {}
 ---@class FOXStencil.UIComponent.Events
 ---@field onPress fun(state: boolean, elem: FOXStencil.UIComponent)
 ---@field onHover fun(state: boolean, elem: FOXStencil.UIComponent)
+---@field onClick fun(key: nil, elem: FOXStencil.UIComponent)
 ---@field onDrag fun(delta: Vector2, elem: FOXStencil.UIComponent)
 
 ---@class FOXStencil.UIComponent.State
