@@ -51,9 +51,10 @@ end
 ---@param layout FOXStencil.UINode
 ---@return FOXStencil.UIComponent?
 local function get_hovered(layout, pos)
+	if not layout.state.visible then return end
 	local _pos = pos
 
-	if layout.state.visible and layout.styles then
+	if layout.styles then
 		---@cast layout FOXStencil.UILayout
 		if not (layout.styles.pos <= _pos and _pos <= layout.styles.pos + layout.styles.size) then return end
 		_pos = pos - layout.styles.pos
