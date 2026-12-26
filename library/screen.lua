@@ -138,58 +138,98 @@ end
 ---@param bind Minecraft.keyCode
 ---@return self
 function class:asGUI(bind)
+	-- Initialize
+
 	self.model.part:newText(""):text("  ")
 		:background(true)
 		:backgroundColor(0, 0, 0, 0.5)
 		:scale(1000)
+	self:visible(false)
 
-	local visible = false
-	local function showScreen(state)
-		self:visible(state)
-		renderer:setRenderCrosshair(not state)
-		renderer:setRenderHUD(not state)
-		if state then
-			host:setUnlockCursor(true)
-		end
-		visible = state
+	-- Interaction
+
+	---@type Event.MousePress.func
+	local function mouse_press(button, state)
+		if state == 2 then return end
+		self:press(button == 0 and state == 1)
 	end
 
-	showScreen(false)
-
-	function events.render()
-		if visible and host:getScreen() then
-			showScreen(false)
-		end
-
+	local function mouse_move()
 		local mouse_pos = client.getMousePos() / client.getGuiScale()
 		self:hover(mouse_pos)
 	end
 
-	keybinds:of("Stencil - Left Click", "key.mouse.left", false)
-		:onPress(function() self:press(true) end)
-		:onRelease(function() self:press(false) end)
+	-- Screen state
 
-	local code = keybinds:of("Stencil - Toggle Visibility", bind):getID()
+	local enabled = false
+	local function enable_screen(state)
+		enabled = state
+		self:visible(enabled)
+		renderer:setRenderCrosshair(not enabled)
+		renderer:setRenderHUD(not enabled)
+	end
 
-	function events.key_press(key, state)
-		if state == 0 then
-			if key == code and not visible then
-				host:setUnlockCursor(false)
-			end
-			return
+	local ui_key = keybinds:of("Stencil - Toggle Visibility", bind)
+	local code = ui_key:getID()
+
+	---@type Event.KeyPress.func
+	local function screen_key(key, state)
+		if key ~= code then return end
+
+		if state ~= 0 then
+			enable_screen(not enabled)
 		end
 
-		-- Utility keys
-		if key == code and not action_wheel:isEnabled() then
-			showScreen(not visible)
-			return true
-		elseif visible and key == 256 then
-			showScreen(false)
-			return true
+		if state == 1 then
+			host:setUnlockCursor(true)
+		elseif state == 0 and not enabled then
+			host:setUnlockCursor(false)
 		end
 
-		if not visible then return end
+		if state == 0 then return end
 		return true
+	end
+
+	---@type Event.KeyPress.func
+	local function exit_key(key, state)
+		if not enabled then return end
+		if key ~= 256 then return end
+
+		--[[
+			It's a feature, not a bug. If the bind is set to
+			replace the action wheel, and escape is pressed
+			while still holding the action wheel key, opens
+			the action wheel.
+		]]
+
+		enable_screen(false)
+		host:setUnlockCursor(false)
+
+		return true
+	end
+
+	local function auto_close()
+		if not enabled then return end
+		if not host:getScreen() then return end
+
+		enable_screen(false)
+		host:setUnlockCursor(false)
+	end
+
+	-- Events
+
+	function events.key_press(...)
+		return screen_key(...)
+			or exit_key(...)
+	end
+
+	function events.mouse_press(...)
+		mouse_press(...)
+	end
+
+	function events.render()
+		auto_close()
+		mouse_move()
 	end
 
 	return self
