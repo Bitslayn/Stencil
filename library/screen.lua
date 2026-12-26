@@ -8,6 +8,7 @@ local class = {}
 ---@class FOXStencil.UIScreen.State
 ---@field pressed FOXStencil.UIComponent?
 ---@field hovered FOXStencil.UIComponent?
+---@field visible boolean
 ---@field hover_pos Vector2?
 
 local model = require("./renderer/model")
@@ -17,7 +18,7 @@ local model = require("./renderer/model")
 ---@nodiscard
 local function new(_, root)
 	local screen = setmetatable({
-		state = {},
+		state = { visible = true },
 		children = {},
 	}, {
 		__index = class,
@@ -40,12 +41,19 @@ function class:addChild(layout)
 	layout.model:moveTo(self.model)
 end
 
+---@param state boolean?
+function class:visible(state)
+	state = state == nil and true or state --[[@as boolean]]
+	self.model:visible(state)
+	self.state.visible = state
+end
+
 ---@param layout FOXStencil.UINode
 ---@return FOXStencil.UIComponent?
 local function get_hovered(layout, pos)
 	local _pos = pos
 
-	if layout.styles then
+	if layout.state.visible and layout.styles then
 		---@cast layout FOXStencil.UILayout
 		if not (layout.styles.pos <= _pos and _pos <= layout.styles.pos + layout.styles.size) then return end
 		_pos = pos - layout.styles.pos
@@ -119,7 +127,7 @@ function class:hover(pos)
 		element.state.hovered = true
 		element.events.onHover(element.state.hovered, element)
 	end
-	
+
 	self.state.hovered = element
 end
 

@@ -3,9 +3,13 @@
 ---@field parent FOXStencil.UINode?
 ---@field children FOXStencil.UIElement[]
 ---@field model FOXStencil.Model
+---@field state FOXStencil.UILayout.State
 ---@field dirty boolean?
 local class = {}
 ---@alias FOXStencil.UILayout.Constructor FOXStencil.UILayout|fun(styles: FOXStencil.UILayout.Styles): FOXStencil.UILayout
+
+---@class FOXStencil.UILayout.State
+---@field visible boolean
 
 local algorithm = require("./algorithm")
 
@@ -23,6 +27,7 @@ local function new(styles, parent)
 		styles = build_styles(styles),
 		parent = parent,
 		children = {},
+		state = { visible = true },
 		dirty = true,
 	}, {
 		__index = class,
@@ -69,12 +74,20 @@ function class:addChild(child)
 	self.children[#self.children + 1] = child
 end
 
+---@param state boolean?
+function class:visible(state)
+	state = state == nil and true or state --[[@as boolean]]
+	self.model:visible(state)
+	self.state.visible = state
+end
+
 ---@param self FOXStencil.UILayout
 ---@return FOXStencil.UILayout
 ---@nodiscard
 function class:copy()
 	local layout = setmetatable({
 		styles = self.styles:copy(),
+		state = { visible = true },
 	}, {
 		__index = self,
 		__type = type(self),

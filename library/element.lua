@@ -21,7 +21,7 @@ local model = require("./renderer/model")
 ---@nodiscard
 local function new()
 	local element = setmetatable({
-		state = {},
+		state = { visible = true },
 		events = setmetatable({}, {
 			__index = function()
 				return function() end
@@ -57,8 +57,8 @@ function class:copy()
 	local element = setmetatable({
 		styles = self.styles:copy(),
 		events = setmetatable({}, { __index = self.events }),
-		state = {},
-		vars = {},
+		state = { visible = true },
+		vars = setmetatable({}, { __index = self.vars }),
 	}, {
 		__index = self,
 		__type = type(self),

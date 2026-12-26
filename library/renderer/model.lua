@@ -65,6 +65,11 @@ function class:set(source)
 	self.part = source.root:copy("part"):moveTo(self.root)
 end
 
+---@param state boolean?
+function class:visible(state)
+	self.part:visible(state)
+end
+
 ---Removes this model from its parent
 function class:remove()
 	self.root:remove()
