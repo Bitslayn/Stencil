@@ -3,7 +3,11 @@
 ---@field state FOXStencil.UIScreen.State
 ---@field children FOXStencil.UIElement[]
 local class = {}
----@alias FOXStencil.UIScreen.Constructor FOXStencil.UIScreen|fun(root: ModelPart): FOXStencil.UIScreen
+---@alias FOXStencil.UIScreen.Constructor FOXStencil.UIScreen|fun(styles: FOXStencil.UIScreen.Styles): FOXStencil.UIScreen
+
+---@class FOXStencil.UIScreen.Styles
+---@field root ModelPart
+---@field children FOXStencil.UIElement[]?
 
 ---@class FOXStencil.UIScreen.State
 ---@field pressed FOXStencil.UIComponent?
@@ -13,10 +17,10 @@ local class = {}
 
 local model = require("./renderer/model")
 
----@param root ModelPart
+---@param styles FOXStencil.UIScreen.Styles
 ---@return FOXStencil.UIScreen
 ---@nodiscard
-local function new(_, root)
+local function new(_, styles)
 	local screen = setmetatable({
 		state = { visible = true },
 		children = {},
@@ -26,7 +30,12 @@ local function new(_, root)
 	}) --[[@as FOXStencil.UIScreen]]
 
 	screen.model = model(screen)
-	screen.model:attach(root)
+	screen.model:attach(styles.root)
+	if styles.children then
+		for _, child in pairs(styles.children) do
+			screen:addChild(child)
+		end
+	end
 
 	return screen
 end
@@ -134,123 +143,6 @@ function class:hover(pos)
 	end
 
 	self.state.hovered = element
-end
-
----Sets this screen up for GUI interactions
----
----Adds a keybind which, when pressed, shows the screen and enables the mouse pointer
----@param bind Minecraft.keyCode
----@return self
-function class:asGUI(bind)
-	-- Initialize
-
-	self.model.part:newText(""):text("  ")
-		:background(true)
-		:backgroundColor(0, 0, 0, 0.5)
-		:scale(1000)
-	self:visible(false)
-
-	-- Interaction
-
-	---@type Event.MousePress.func
-	local function mouse_press(button, state)
-		if state == 2 then return end
-		self:press(button == 0 and state == 1)
-	end
-
-	local function mouse_move()
-		local mouse_pos = client.getMousePos() / client.getGuiScale()
-		self:hover(mouse_pos)
-	end
-
-	-- Screen state
-
-	local enabled = false
-	local function enable_screen(state)
-		enabled = state
-		self:visible(enabled)
-		renderer:setRenderCrosshair(not enabled)
-		renderer:setRenderHUD(not enabled)
-	end
-
-	local ui_key = keybinds:of("Stencil - Toggle Visibility", bind)
-	local code = ui_key:getID()
-
-	---@type Event.KeyPress.func
-	local function screen_key(key, state)
-		if key ~= code then return end
-
-		if state ~= 0 then
-			enable_screen(not enabled)
-		end
-
-		if state == 1 then
-			host:setUnlockCursor(true)
-		elseif state == 0 and not enabled then
-			host:setUnlockCursor(false)
-		end
-
-		if state == 0 then return end
-		return true
-	end
-
-	---@type Event.KeyPress.func
-	local function exit_key(key, state)
-		if not enabled then return end
-		if key ~= 256 then return end
-
-		--[[
-			It's a feature, not a bug. If the bind is set to
-			replace the action wheel, and escape is pressed
-			while still holding the action wheel key, opens
-			the action wheel.
-		]]
-
-		enable_screen(false)
-		host:setUnlockCursor(false)
-
-		return true
-	end
-
-	local function auto_close()
-		if not enabled then return end
-		if not host:getScreen() then return end
-
-		enable_screen(false)
-		host:setUnlockCursor(false)
-	end
-
-	-- Events
-
-	function events.key_press(...)
-		return screen_key(...)
-			or exit_key(...)
-	end
-
-	function events.mouse_press(...)
-		mouse_press(...)
-	end
-
-	function events.render()
-		auto_close()
-		mouse_move()
-	end
-
-	return self
-end
-
----Binds this screen to a skull.
----
----DEV NOTE: Try to get this funcion to work for both skull_render and static position skulls
----@param block BlockState
-function class:asSkull(block)
-
-end
-
----Binds this screen to a ModelPart attached to the player or world
----@param part ModelPart
-function class:asPart(part)
-
 end
 
 return setmetatable(class, { __call = new }) --[[@as FOXStencil.UIScreen.Constructor]]
