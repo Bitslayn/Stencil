@@ -1,7 +1,6 @@
 ---@param lib FOXStencil
 return function(lib)
-	---@class FOXStencil.UIExample: FOXStencil.UIComponent
-	local class = setmetatable({}, { __index = lib.layout })
+	---@class FOXStencil.UIExample: FOXStencil.UILayout
 
 	---@class FOXStencil.UIExample.Styles
 
@@ -10,11 +9,8 @@ return function(lib)
 	return function(styles)
 		local example = lib.layout({})
 
-		local element = lib.element()
-		element:setLayout(example)
-
-		return setmetatable(element, {
-			__index = class,
+		return setmetatable(example, {
+			__index = lib.layout,
 			__type = "FOXStencil.UIExample",
 		}) --[[@as FOXStencil.UIExample]]
 	end
