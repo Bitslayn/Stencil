@@ -90,7 +90,6 @@ return function(lib)
 
 	---@param styles FOXStencil.UIViewerScreen.Styles
 	---@return FOXStencil.UIViewerScreen
-	---@nodiscard
 	return function(styles)
 		local screen = setmetatable(lib.screen(styles), {
 			__index = class,
