@@ -113,7 +113,7 @@ return function(lib)
 			mouse_press(screen, ...)
 		end
 
-		function events.render()
+		function screen.model.root:midRender()
 			auto_close(screen)
 			mouse_move(screen)
 		end
