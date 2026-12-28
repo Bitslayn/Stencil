@@ -3,10 +3,6 @@ return function(lib)
 	---@class FOXStencil.UIButton: FOXStencil.UIComponent
 	local class = setmetatable({}, { __index = lib.element })
 
-	function class:setOnClick(func)
-		self.vars.onClick = func
-	end
-
 	---@class FOXStencil.UIButton.Styles
 	---@field label string?
 	---@field icon FOXStencil.UIIcon?
@@ -18,6 +14,10 @@ return function(lib)
 	---@field toggle_color Vector3|Vector4?
 	---@field icon_side "left"|"right"?
 	---@field variant "normal"|"invisible"?
+
+	function class:setOnClick(func)
+		self.vars.onClick = func
+	end
 
 	-- The layout builders are used to build the layout for when a button is hovered, pressed down, or both!
 	-- The variant offers some deeper customization on the appearance.

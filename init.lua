@@ -11,6 +11,8 @@ local lib = {
 	element = require("./library/element"),
 }
 
+lib.gui = require("./assets/screens/gui")(lib)
+
 -- The order of these determines priority...
 -- Widgets that should be visible to other widgets should be required first
 

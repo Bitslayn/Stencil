@@ -2,6 +2,7 @@
 ---@field model FOXStencil.Model
 ---@field state FOXStencil.UIScreen.State
 ---@field children FOXStencil.UIElement[]
+---@field vars table # A table intended for storing custom variables
 local class = {}
 ---@alias FOXStencil.UIScreen.Constructor FOXStencil.UIScreen|fun(styles: FOXStencil.UIScreen.Styles): FOXStencil.UIScreen
 
@@ -23,6 +24,7 @@ local model = require("./renderer/model")
 local function new(_, styles)
 	local screen = setmetatable({
 		state = { visible = true },
+		vars = {},
 		children = {},
 	}, {
 		__index = class,
