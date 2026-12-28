@@ -10,14 +10,15 @@ return function(lib)
 
 	local minimize_button = lib.button({ label = "⏷", toggle_label = "⏶", toggle_color = lib.theme.colors.text, variant = "invisible", toggle = true })
 	local close_button = lib.button({ label = "x", variant = "invisible" })
-	local toolbar_buttons = lib.layout({ children = { minimize_button, close_button } })
-	toolbar_buttons:update()
 
 	---Creates a new window
 	---@param styles FOXStencil.UIWindow.Styles
 	---@return FOXStencil.UIWindow
 	return function(styles)
 		-- lib.check.expect_type(styles.icon, "FOXStencil.UIIcon")
+
+		local toolbar_buttons = lib.layout({ children = { minimize_button, close_button } })
+		toolbar_buttons:update()
 
 		local toolbar_gutter_icon = lib.layout({
 			sizing = { max = toolbar_buttons.styles.size },
