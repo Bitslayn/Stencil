@@ -30,7 +30,7 @@ theme.slices = {
 	raised = { texture = theme.texture, uv_pos = vec(0, 0), uv_size = vec(5, 7), slice = vec(2, 2, 4, 2), extend = vec(2, 0, 0, 0) },
 	indent = { texture = theme.texture, uv_pos = vec(4, 4), uv_size = vec(5, 5), slice = vec(2, 2, 2, 2), extend = vec(0, 0, 0, 0) },
 	simple = { texture = theme.texture, uv_pos = vec(2, 6), uv_size = vec(3, 3), slice = vec(1, 1, 1, 1), extend = vec(0, 0, 0, 0) },
-	scroll = { texture = theme.texture, uv_pos = vec(0, 7), uv_size = vec(2, 2), slice = vec(0, 0, 0, 0), extend = vec(0, 0, 0, 0) },
+	scroll = { texture = theme.texture, uv_pos = vec(0, 7), uv_size = vec(2, 2), slice = vec(0, 1, 1, 0), extend = vec(0, 0, 0, 0) },
 }
 
 return theme
