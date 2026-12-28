@@ -20,6 +20,7 @@ local model = require("./renderer/model")
 
 ---@param styles FOXStencil.UIScreen.Styles
 ---@return FOXStencil.UIScreen
+---@nodiscard
 local function new(_, styles)
 	local screen = setmetatable({
 		state = { visible = true },
