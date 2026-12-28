@@ -20,7 +20,7 @@ return function(lib)
 		-- lib.check.expect_type(styles.icon, "FOXStencil.UIIcon")
 
 		local toolbar_gutter_icon = lib.layout({
-			sizing = { min = vec(11, 8), max = toolbar_buttons.styles.size },
+			sizing = { max = toolbar_buttons.styles.size },
 			align = vec(0, 0.5),
 			padding = vec(0, 0, 0, 3),
 			children = { styles.icon },
