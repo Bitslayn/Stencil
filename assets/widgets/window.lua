@@ -15,7 +15,7 @@ return function(lib)
 	---@param styles FOXStencil.UIWindow.Styles
 	---@return FOXStencil.UIWindow
 	return function(styles)
-		-- lib.check.expect_type(styles.icon, "FOXStencil.UIIcon")
+		assert(styles.icon == nil or styles.icon.flags.is_icon)
 
 		local toolbar_buttons = lib.layout({ children = { minimize_button, close_button } })
 		toolbar_buttons:update()

@@ -4,12 +4,16 @@
 ---@field children FOXStencil.UIElement[]
 ---@field model FOXStencil.Model
 ---@field state FOXStencil.UILayout.State
+---@field flags FOXStencil.Flags
 ---@field dirty boolean?
 local class = {}
 ---@alias FOXStencil.UILayout.Constructor FOXStencil.UILayout|fun(styles: FOXStencil.UILayout.Styles): FOXStencil.UILayout
 
 ---@class FOXStencil.UILayout.State
 ---@field visible boolean
+
+---@class FOXStencil.Flags
+---@field is_icon boolean? # Icon elements can be applied to components which take icons
 
 local algorithm = require("./algorithm")
 
@@ -28,6 +32,7 @@ local function new(styles, parent)
 		parent = parent,
 		children = {},
 		state = { visible = true },
+		flags = {},
 		dirty = true,
 	}, {
 		__index = class,

@@ -55,6 +55,8 @@ return function(lib)
 	return function(styles)
 		local icon = lib.layout({ size = styles.size or vec(8, 8) })
 
+		icon.flags.is_icon = true
+
 		-- TODO remove part reference
 
 		local dim = styles.texture:getDimensions()

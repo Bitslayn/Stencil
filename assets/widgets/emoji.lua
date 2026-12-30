@@ -20,6 +20,8 @@ return function(lib)
 			},
 		})
 
+		emoji.flags.is_icon = true
+
 		return setmetatable(emoji, {
 			__index = lib.layout,
 			__type = "FOXStencil.UIEmojiIcon",
